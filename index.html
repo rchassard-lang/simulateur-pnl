@@ -101,6 +101,10 @@ th.sorth:hover{color:#1A1A1A}
 th.sorth .ar{color:#1A1A1A;font-size:9px;margin-left:2px}
 tr.subtotal-row td{background:#EFEDE6 !important;border-top:2px solid #D4D0C8;border-bottom:2px solid #D4D0C8;padding:6px 4px}
 .chk{width:14px;height:14px;cursor:pointer}
+.mo-tg{display:inline-flex;border:1px solid #D4D0C8;border-radius:5px;overflow:hidden}
+.mo-tg button{font-size:11px;padding:3px 9px;border:none;background:#FFF;color:#666;cursor:pointer}
+.mo-tg button+button{border-left:1px solid #D4D0C8}
+.mo-tg button.on{background:#1A1A1A;color:#FFF}
 .tlbox{background:#FFF;border:1px solid #E5E1D8;border-radius:8px;overflow-x:auto;padding:8px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:.5rem}
 .li{display:flex;align-items:center;gap:5px;font-size:11px;color:#888}
@@ -118,6 +122,7 @@ tr.subtotal-row td{background:#EFEDE6 !important;border-top:2px solid #D4D0C8;bo
   #tbody input.chk,thead th:first-child,tbody td:first-child{display:none !important}
   h1{font-size:17px}
   .sub{font-size:11px;margin-bottom:1rem}
+  .mo-tg{display:none !important}
   .kpi,.tbl-wrap,.tlbox,#pnl-svg-wrap,#margin-wrap{break-inside:avoid;box-shadow:none}
   table{font-size:11px}
   th,td{padding:5px 6px}
@@ -190,30 +195,40 @@ tr.subtotal-row td{background:#EFEDE6 !important;border-top:2px solid #D4D0C8;bo
 </table>
 </div>
 
-<div class="sec">Agenda · taille du symbole ∝ montant · forme = instrument · couleur = statut</div>
-<div class="legend" style="margin-bottom:2px">
-  <span class="li" style="color:#999;font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.04em">Forme</span>
-  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><rect x="1.5" y="1.5" width="11" height="11" rx="2" fill="#8A8A8A"/></svg>Equity</span>
-  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><circle cx="7" cy="7" r="6" fill="#8A8A8A"/></svg>Bridge Senior</span>
-  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><polygon points="7,1 13,7 7,13 1,7" fill="#8A8A8A"/></svg>Demeures</span>
-  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><polygon points="7,1.5 13,12.5 1,12.5" fill="#8A8A8A"/></svg>Autre</span>
-  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><polygon points="7,1 12.2,4 12.2,10 7,13 1.8,10 1.8,4" fill="#8A8A8A"/></svg>Broker</span>
-</div>
+<div class="sec">Agenda · taille du symbole ∝ montant · forme et couleur = type · bandes = regroupement</div>
 <div class="legend">
-  <span class="li" style="color:#999;font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.04em">Statut</span>
-  <span class="li"><span class="ls" style="background:#5B4B8A"></span>Investis</span>
-  <span class="li"><span class="ls" style="background:#1F7A4D"></span>En Levée</span>
-  <span class="li"><span class="ls" style="background:#185FA5"></span>Sécurisés</span>
-  <span class="li"><span class="ls" style="background:#9A7020"></span>En DD</span>
+  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><rect x="1.5" y="1.5" width="11" height="11" rx="2" fill="#378ADD"/></svg>Equity</span>
+  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><circle cx="7" cy="7" r="6" fill="#4A9E2F"/></svg>Bridge</span>
+  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><polygon points="7,1 13,7 7,13 1,7" fill="#7F77DD"/></svg>Demeures</span>
+  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><polygon points="7,1.5 13,12.5 1,12.5" fill="#D85A30"/></svg>Autre</span>
+  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><polygon points="7,1 12.2,4 12.2,10 7,13 1.8,10 1.8,4" fill="#2D9B7D"/></svg>Broker</span>
   <span class="li" style="margin-left:8px"><span style="display:inline-block;width:18px;height:2px;background:#1F7A4D;margin-right:5px;vertical-align:middle"></span>Aujourd'hui</span>
 </div>
 <div class="tlbox"><svg id="tl" style="display:block;height:380px"></svg></div>
 
+<div class="sec" style="margin-top:1.1rem">Décaissements par mois · empilé par type · total au centre de la barre</div>
+<div class="legend">
+  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><rect x="1.5" y="1.5" width="11" height="11" rx="2" fill="#378ADD"/></svg>Equity</span>
+  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><circle cx="7" cy="7" r="6" fill="#4A9E2F"/></svg>Bridge</span>
+  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><polygon points="7,1 13,7 7,13 1,7" fill="#7F77DD"/></svg>Demeures</span>
+  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><polygon points="7,1.5 13,12.5 1,12.5" fill="#D85A30"/></svg>Autre</span>
+  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><polygon points="7,1 12.2,4 12.2,10 7,13 1.8,10 1.8,4" fill="#2D9B7D"/></svg>Broker</span>
+  <span class="mo-tg" id="moToggle" style="margin-left:auto">
+    <button type="button" data-m="sz" class="on">Notionnel (M€)</button><button type="button" data-m="pnl">P&L (k€)</button>
+  </span>
+</div>
+<div class="tlbox" id="mo-wrap" style="padding:12px"></div>
+
 <div id="pnl-group">
 <div class="sec" style="margin-top:1.1rem">P&L par deal · k€ · upfront (plein) + promote (transparent)</div>
 <div class="legend">
-  <span class="li"><span class="ls" style="background:#378ADD"></span>Equity — upfront</span>
-  <span class="li"><span class="ls" style="background:#378ADD;opacity:.4"></span>Equity — promote</span>
+  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><rect x="1.5" y="1.5" width="11" height="11" rx="2" fill="#378ADD"/></svg>Equity</span>
+  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><circle cx="7" cy="7" r="6" fill="#4A9E2F"/></svg>Bridge</span>
+  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><polygon points="7,1 13,7 7,13 1,7" fill="#7F77DD"/></svg>Demeures</span>
+  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><polygon points="7,1.5 13,12.5 1,12.5" fill="#D85A30"/></svg>Autre</span>
+  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><polygon points="7,1 12.2,4 12.2,10 7,13 1.8,10 1.8,4" fill="#2D9B7D"/></svg>Broker</span>
+  <span class="li" style="margin-left:8px"><span class="ls" style="background:#888"></span>upfront</span>
+  <span class="li"><span class="ls" style="background:#888;opacity:.4"></span>promote</span>
 </div>
 <div id="pnl-svg-wrap" style="background:#FFF;border:1px solid #E5E1D8;border-radius:8px;padding:12px 12px 6px"></div>
 
@@ -252,7 +267,7 @@ let deals=[
   {id:'saintjor_21a7cef0',n:'Saint-Jorioz - Annecy',sh:'Saint-Jorioz -',sp:'Coco AM',i:'EQ',pr:'2/ EN COURS x Sécurisés',ss:'1. Securisé_Probable',ds:'2027-05-14',de:null,p:0.9,sz:6,t:12.3,uf:360,pm:434},
   {id:'paris065_be33a6f0',n:'Paris 06 - 50 Jacob',sh:'Paris 06 - 50 ',sp:'CinqTerre',i:'DE',pr:'1/ INVESTI',ss:null,ds:'2026-07-24',de:null,p:1,sz:0.884,t:12.7,uf:17,pm:0}
 ];
-const iC={EQ:'#378ADD',BR:'#BA7517',DE:'#7F77DD',AU:'#D85A30',BK:'#2D9B7D'};
+const iC={EQ:'#378ADD',BR:'#4A9E2F',DE:'#7F77DD',AU:'#D85A30',BK:'#2D9B7D'};
 const iL={EQ:'Equity',BR:'Bridge SR',DE:'Demeures',AU:'Autre',BK:'Broker'};
 
 // --- Catégories de statut (sous-statut extrait de pr, la partie après " x ") ---
@@ -997,7 +1012,7 @@ function renderTimeline(){
       const sx=xp(d.ds),ex=d.de?xp(d.de):sx;
       const cy=bandTop+(d._sub+0.5)*SUBLANE_H;
       const r=rv(d.sz);
-      const c=catColor(d.pr);                       // couleur = statut, quel que soit le regroupement
+      const c=iC[d.i]||'#888';                       // couleur = type (même règle que tableau et graphiques)
       if(d.de){
         s+='<line x1="'+sx.toFixed(1)+'" y1="'+cy.toFixed(1)+'" x2="'+ex.toFixed(1)+'" y2="'+cy.toFixed(1)+'" stroke="'+c+'" stroke-width="3" opacity="0.45"/>';
         s+=shapeSvg(d.i,ex,cy,r*0.55,c,1.5);
@@ -1061,6 +1076,78 @@ function renderTimeline(){
   }
 }
 
+// --- Décaissements par mois, barres empilées par type, total au centre ---
+let MO_METRIC='sz';
+function renderMonthly(){
+  const wrap=document.getElementById('mo-wrap');if(!wrap)return;
+  const s=visibleDeals().filter(function(d){return sel.has(d.id)&&d.ds;});
+  if(!s.length){wrap.innerHTML='<p style="color:#CCC;text-align:center;padding:2rem;font-size:13px">Aucun deal daté sélectionné</p>';return;}
+  const MOIS=['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Août','Sept','Oct','Nov','Déc'];
+  const isSz=MO_METRIC==='sz';
+  function val(d){return isSz?(+d.sz||0):((+d.uf||0)+(+d.pm||0));}
+  function fmtV(v){return isSz?(v>=10?Math.round(v):Math.round(v*10)/10)+' M€':(v>=1000?(Math.round(v/100)/10)+' M€':Math.round(v)+' k€');}
+  function mk(dt){return dt.getFullYear()*12+dt.getMonth();}
+  let k0=1e9,k1=-1e9;const by={};
+  s.forEach(function(d){const k=mk(new Date(d.ds));k0=Math.min(k0,k);k1=Math.max(k1,k);(by[k]=by[k]||[]).push(d);});
+  const types=Object.keys(iL);
+  const months=[];
+  for(let k=k0;k<=k1;k++){
+    const seg={};let tot=0;
+    (by[k]||[]).forEach(function(d){seg[d.i]=(seg[d.i]||0)+val(d);tot+=val(d);});
+    months.push({k:k,seg:seg,tot:tot,deals:by[k]||[]});
+  }
+  let maxT=0;months.forEach(function(m){if(m.tot>maxT)maxT=m.tot;});if(!maxT)maxT=1;
+  // graduations rondes (1, 2, 2.5, 5 × 10^n)
+  const raw=maxT/4,pw=Math.pow(10,Math.floor(Math.log10(raw)));
+  const step=[1,2,2.5,5,10].map(function(f){return f*pw;}).find(function(v){return v>=raw;});
+  const nT=Math.ceil(maxT/step);maxT=step*nT;
+  const pL=50,pR=10,pT=14,pB=34,plotH=230;
+  const avail=(wrap.clientWidth||900)-24;
+  const colW=Math.max(46,Math.min(90,(avail-pL-pR)/months.length));
+  const W=Math.max(avail,pL+pR+colW*months.length),H=pT+plotH+pB;
+  const barW=Math.min(48,colW*0.66);
+  function y(v){return pT+plotH-(v/maxT)*plotH;}
+  let g='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" style="display:block">';
+  for(let t=0;t<=nT;t++){
+    const v=step*t,yy=y(v);
+    g+='<line x1="'+pL+'" y1="'+yy.toFixed(1)+'" x2="'+(W-pR)+'" y2="'+yy.toFixed(1)+'" stroke="#EAE7E0" stroke-width="0.6"/>';
+    g+='<text x="'+(pL-6)+'" y="'+(yy+3).toFixed(1)+'" text-anchor="end" font-size="10" fill="#BBB" font-family="-apple-system,sans-serif">'+fmtV(v)+'</text>';
+  }
+  const kt=mk(new Date());
+  months.forEach(function(m,ix){
+    const cx=pL+colW*ix+colW/2,x=cx-barW/2;
+    const yr=Math.floor(m.k/12),mo=m.k%12;
+    if(m.k===kt)g+='<rect x="'+(pL+colW*ix).toFixed(1)+'" y="'+pT+'" width="'+colW.toFixed(1)+'" height="'+plotH+'" fill="#1F7A4D" opacity="0.06"/>';
+    let acc=0;
+    types.forEach(function(t){
+      const v=m.seg[t]||0;if(!v)return;
+      const y1=y(acc),y2=y(acc+v);
+      const names=m.deals.filter(function(d){return d.i===t;}).map(function(d){return d.n+' : '+fmtV(val(d));}).join('\n');
+      g+='<rect x="'+x.toFixed(1)+'" y="'+y2.toFixed(1)+'" width="'+barW.toFixed(1)+'" height="'+Math.max(0.5,y1-y2).toFixed(1)+'" fill="'+iC[t]+'"><title>'+escH(iL[t]+' — '+fmtV(v)+'\n'+names)+'</title></rect>';
+      acc+=v;
+    });
+    if(m.tot>0){
+      const top=y(m.tot),h=pT+plotH-top;
+      if(h>=20){
+        g+='<text x="'+cx.toFixed(1)+'" y="'+(top+h/2).toFixed(1)+'" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="700" fill="#FFF" stroke="rgba(0,0,0,.35)" stroke-width="2.5" paint-order="stroke" font-family="-apple-system,sans-serif" pointer-events="none">'+fmtV(m.tot)+'</text>';
+      }else{
+        g+='<text x="'+cx.toFixed(1)+'" y="'+(top-5).toFixed(1)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#1A1A1A" font-family="-apple-system,sans-serif">'+fmtV(m.tot)+'</text>';
+      }
+    }
+    g+='<text x="'+cx.toFixed(1)+'" y="'+(pT+plotH+15)+'" text-anchor="middle" font-size="10.5" fill="'+(m.k===kt?'#1F7A4D':'#999')+'" font-weight="'+(m.k===kt?700:400)+'" font-family="-apple-system,sans-serif">'+MOIS[mo]+'</text>';
+    if(mo===0||ix===0)g+='<text x="'+cx.toFixed(1)+'" y="'+(pT+plotH+28)+'" text-anchor="middle" font-size="10" fill="#BBB" font-weight="600" font-family="-apple-system,sans-serif">'+yr+'</text>';
+  });
+  g+='<line x1="'+pL+'" y1="'+(pT+plotH)+'" x2="'+(W-pR)+'" y2="'+(pT+plotH)+'" stroke="#D4D0C8" stroke-width="1"/>';
+  g+='</svg>';
+  wrap.innerHTML=g;
+}
+document.getElementById('moToggle').addEventListener('click',function(e){
+  const m=e.target.dataset.m;if(!m)return;
+  MO_METRIC=m;
+  this.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.m===m);});
+  renderMonthly();
+});
+
 function renderChart(){
   const s=visibleDeals().filter(function(d){return sel.has(d.id);});
   const wrap=document.getElementById('pnl-svg-wrap');
@@ -1085,7 +1172,7 @@ function renderChart(){
     const c=iC[d.i];
     const uw=bw(d.uf),pw=bw(d.pm);
     const cat=catOf(d.pr);
-    const nc=CAT_COLOR[cat]||'#9A7020';
+    const nc='#444';
     g+='<text x="'+(pL-7)+'" y="'+(cy+4)+'" text-anchor="end" font-size="11" fill="'+nc+'" font-weight="500" font-family="-apple-system,sans-serif">'+d.sh+'</text>';
     if(uw>0){
       g+='<rect x="'+pL+'" y="'+(cy-11)+'" width="'+uw.toFixed(1)+'" height="14" rx="2" fill="'+c+'" opacity="0.92"/>';
@@ -1125,7 +1212,7 @@ function renderMargin(){
     const y=pT+i*ROW,cy=y+ROW/2;
     const c=iC[d.i],bwidth=bw(d.marg);
     const cat=catOf(d.pr);
-    const nc=CAT_COLOR[cat]||'#9A7020';
+    const nc='#444';
     g+='<text x="'+(pL-7)+'" y="'+cy+'" dominant-baseline="middle" text-anchor="end" font-size="11" fill="'+nc+'" font-weight="500" font-family="-apple-system,sans-serif">'+d.sh+'</text>';
     if(bwidth>0) g+='<rect x="'+pL+'" y="'+(cy-11)+'" width="'+bwidth.toFixed(1)+'" height="14" rx="2" fill="'+c+'" opacity="0.88"/>';
     const lbl=d.marg.toFixed(1)+'%';
@@ -1154,7 +1241,7 @@ function updateSubline(){
   const grp=VIEW.groupBy?(' · Regroupé par '+VF[VIEW.groupBy].label.toLowerCase()):'';
   el.textContent=nv+" deals"+filt+grp+" · Côme Real Estate · Cochez les deals à closer, les KPIs et l'agenda s'actualisent.";
 }
-function renderAll(){renderViewBar();renderKPIs();renderTable();renderTimeline();renderChart();renderMargin();updateChkAll();updateSubline();updateSortArrows()}
+function renderAll(){renderViewBar();renderKPIs();renderTable();renderTimeline();renderMonthly();renderChart();renderMargin();updateChkAll();updateSubline();updateSortArrows()}
 
 document.getElementById('chkAll').addEventListener('change',function(e){
   const vis=visibleDeals();
