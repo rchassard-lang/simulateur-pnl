@@ -145,7 +145,6 @@ tr.subtotal-row td{background:#EFEDE6 !important;border-top:2px solid #D4D0C8;bo
     <button type="button" class="vt-btn" id="vtFilterBtn"></button>
     <button type="button" class="vt-btn" id="vtGroupBtn"></button>
     <div class="flt" id="flt" style="margin:0 0 0 auto">
-      <button id="addDealBtn" type="button" style="background:#1A1A1A;border:1px solid #1A1A1A;color:#FFF">+ Deal</button>
       <button id="refreshNotionBtn" type="button" style="background:#185FA5;border:1px solid #185FA5;color:#FFF" title="Relit les données depuis Notion et met à jour la page (~1 min)">⟳ Refresh Notion</button>
       <button id="printBtn" type="button" style="background:#FFF;border:1px solid #D4D0C8;color:#444" title="Ouvre la boîte d'impression — choisir « Enregistrer au format PDF »">⎙ Imprimer / PDF</button>
       <button id="resetPnlBtn" type="button" style="background:#FFF;border:1px solid #D4D0C8;color:#B4442A" title="Restaure les valeurs d'origine et efface vos modifications locales">↺ Réinitialiser</button>
@@ -315,7 +314,7 @@ let sel=new Set(deals.map(function(d){return d.id;}));
 // --- Édition + persistance locale ---
 // Notion (bloc deals ci-dessus) reste la source. Le navigateur ne mémorise que les ÉCARTS :
 //   edits   : {id: {champ: valeur}}  champs modifiés à la main
-//   added   : [deal]                 deals créés via « + Deal »
+//   (les deals se créent dans Notion : plus d'ajout local)
 //   deleted : [id]                   deals Notion masqués via la corbeille
 // Un refresh Notion met donc à jour tout ce qui n'a pas été modifié localement.
 const BASE=deals.map(function(d){return Object.assign({},d);});
@@ -338,7 +337,6 @@ function buildOverrides(list){
   list.forEach(function(d){
     const b=BASE_BY_ID[d.id];
     if(b){seen[d.id]=true;const df=diffFields(d,b);if(df)ovr.edits[d.id]=df;}
-    else ovr.added.push(d);
   });
   BASE.forEach(function(b){if(!seen[b.id])ovr.deleted.push(b.id);});
   return ovr;
@@ -350,16 +348,16 @@ function applyOverrides(ovr){
     if(e)Object.keys(e).forEach(function(f){d[f]=e[f];});
     return d;
   });
-  return out.concat((ovr.added||[]).map(function(d){return Object.assign({ss:null},d);}));
+  return out;   // les deals ajoutés localement (ancien bouton « + Deal ») sont ignorés
 }
 // Migration de l'ancienne sauvegarde (copie complète des deals, ids positionnels).
 // Rapprochement par nom ; un ancien deal introuvable dans Notion est abandonné (sorti du pipe),
-// sauf s'il avait été créé à la main (id "new…"). Les deals Notion absents de l'ancienne copie restent visibles.
+// y compris ceux créés à la main (les deals se créent dans Notion). Les deals Notion absents de l'ancienne copie restent visibles.
 function migrateLegacy(arr){
   const ovr={edits:{},added:[],deleted:[]};
   const used={};
   arr.forEach(function(d){
-    if(String(d.id||'').indexOf('new')===0){ovr.added.push(d);return;}
+    if(String(d.id||'').indexOf('new')===0)return;
     const b=BASE.find(function(x){return !used[x.id]&&x.n===d.n;});
     if(!b)return;
     used[b.id]=true;
@@ -371,7 +369,14 @@ function migrateLegacy(arr){
 let OVR={edits:{},added:[],deleted:[]};
 try{
   const raw=localStorage.getItem(OVR_KEY);
-  if(raw){const o=JSON.parse(raw);if(o&&typeof o==='object')OVR=o;}
+  if(raw){
+    const o=JSON.parse(raw);
+    if(o&&typeof o==='object'){
+      OVR=o;
+      // purge des deals ajoutés localement via l'ancien bouton « + Deal »
+      if(Array.isArray(OVR.added)&&OVR.added.length){OVR.added=[];localStorage.setItem(OVR_KEY,JSON.stringify(OVR));}
+    }
+  }
   else{
     const legacy=JSON.parse(localStorage.getItem(LEGACY_KEY)||'null');
     if(Array.isArray(legacy)&&legacy.length){
@@ -662,15 +667,6 @@ function savePnl(){
 function resetPnl(){
   try{localStorage.removeItem(OVR_KEY);localStorage.removeItem(LEGACY_KEY);}catch(e){}
   location.reload();
-}
-function addDeal(){
-  const id='new'+Date.now().toString(36);
-  deals.push({id:id,n:'Nouveau deal',sh:'Nouveau',sp:'',i:'EQ',pr:'2/ EN COURS x DD en cours',ss:null,ds:null,de:null,p:0.5,sz:1.0,t:0,uf:0,pm:0});
-  // retirer les filtres qui masqueraient le nouveau deal
-  const nd=deals[deals.length-1],nb=VIEW.filters.length;
-  VIEW.filters=VIEW.filters.filter(function(F){return passes(nd,F);});
-  if(VIEW.filters.length!==nb)saveView();
-  sel.add(id);savePnl();renderAll();
 }
 function delDeal(id){
   deals=deals.filter(function(d){return d.id!==id;});sel.delete(id);savePnl();renderAll();
@@ -1143,8 +1139,6 @@ const _pb=document.getElementById('printBtn');
 if(_pb)_pb.addEventListener('click',function(){window.print();});
 const _rb=document.getElementById('resetPnlBtn');
 if(_rb)_rb.addEventListener('click',function(){if(confirm('Réinitialiser toutes les valeurs aux données d\'origine ? Vos modifications locales seront effacées.'))resetPnl();});
-const _ab=document.getElementById('addDealBtn');
-if(_ab)_ab.addEventListener('click',addDeal);
 
 const _rf=document.getElementById('refreshNotionBtn');
 if(_rf)_rf.addEventListener('click',function(){
