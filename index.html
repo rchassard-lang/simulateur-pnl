@@ -817,13 +817,14 @@ function renderMonthly(){
     });
     // libellés au centre de chaque segment (petit, noir) ; segments fins : libellés écartés pour ne pas se chevaucher
     if(labels.length){
-      const GAP=10.5,minY=pT+5;
+      const GAP=21,minY=pT+11;          // 2 lignes : nom puis montant
       labels.sort(function(a,b){return b.ty-a.ty;});        // du bas vers le haut
-      labels.forEach(function(L,i){L.y=L.ty;if(i>0&&labels[i-1].y-L.y<GAP)L.y=labels[i-1].y-GAP;});
+      const maxY=pT+plotH-11;           // ne pas déborder sous l'axe
+      labels.forEach(function(L,i){L.y=Math.min(L.ty,maxY);if(i>0&&labels[i-1].y-L.y<GAP)L.y=labels[i-1].y-GAP;});
       const over=minY-labels[labels.length-1].y;
       if(over>0)labels.forEach(function(L){L.y+=over;});
       labels.forEach(function(L){
-        g+='<text x="'+cx.toFixed(1)+'" y="'+L.y.toFixed(1)+'" text-anchor="middle" dominant-baseline="central" font-size="9" fill="#111" '+F+'>'+escH(short(L.d.n,15))+' <tspan font-weight="700">'+fmtD(L.v)+'</tspan><title>'+escH(L.d.n+' — '+fmtV(L.v))+'</title></text>';
+        g+='<text text-anchor="middle" dominant-baseline="central" font-size="9" fill="#111" '+F+'><tspan x="'+cx.toFixed(1)+'" y="'+(L.y-5).toFixed(1)+'">'+escH(short(L.d.n,20))+'</tspan><tspan x="'+cx.toFixed(1)+'" y="'+(L.y+5.5).toFixed(1)+'" font-weight="700">'+fmtV(L.v)+'</tspan><title>'+escH(L.d.n+' — '+fmtV(L.v))+'</title></text>';
       });
     }
     // axe : mois, puis total du mois (plus gros, gras), puis année
