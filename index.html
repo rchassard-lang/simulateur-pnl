@@ -788,7 +788,7 @@ function renderMonthly(){
   const step=[1,2,2.5,5,10].map(function(f){return f*pw;}).find(function(v){return v>=raw;});
   const nT=Math.ceil(maxT/step);maxT=step*nT;
   // colonnes : barre large (libellés au centre des segments) ; mois vides resserrés
-  const BAR=104,COL_ON=BAR+16,COL_OFF=38;
+  const BAR=124,COL_ON=BAR+16,COL_OFF=38;
   const pL=50,pR=10,pT=14,plotH=360,pB=62;
   const xs=[];let x=pL;
   months.forEach(function(m){xs.push(x);x+=m.deals.length?COL_ON:COL_OFF;});
@@ -817,14 +817,14 @@ function renderMonthly(){
     });
     // libellés au centre de chaque segment (petit, noir) ; segments fins : libellés écartés pour ne pas se chevaucher
     if(labels.length){
-      const GAP=21,minY=pT+11;          // 2 lignes : nom puis montant
+      const GAP=26,minY=pT+13;          // 2 lignes : nom puis montant
       labels.sort(function(a,b){return b.ty-a.ty;});        // du bas vers le haut
-      const maxY=pT+plotH-11;           // ne pas déborder sous l'axe
+      const maxY=pT+plotH-13;           // ne pas déborder sous l'axe
       labels.forEach(function(L,i){L.y=Math.min(L.ty,maxY);if(i>0&&labels[i-1].y-L.y<GAP)L.y=labels[i-1].y-GAP;});
       const over=minY-labels[labels.length-1].y;
       if(over>0)labels.forEach(function(L){L.y+=over;});
       labels.forEach(function(L){
-        g+='<text text-anchor="middle" dominant-baseline="central" font-size="9" fill="#111" '+F+'><tspan x="'+cx.toFixed(1)+'" y="'+(L.y-5).toFixed(1)+'">'+escH(short(L.d.n,20))+'</tspan><tspan x="'+cx.toFixed(1)+'" y="'+(L.y+5.5).toFixed(1)+'">'+fmtV(L.v)+'</tspan><title>'+escH(L.d.n+' — '+fmtV(L.v))+'</title></text>';
+        g+='<text text-anchor="middle" dominant-baseline="central" font-size="11" fill="#111" '+F+'><tspan x="'+cx.toFixed(1)+'" y="'+(L.y-6.5).toFixed(1)+'">'+escH(short(L.d.n,19))+'</tspan><tspan x="'+cx.toFixed(1)+'" y="'+(L.y+6.5).toFixed(1)+'">'+fmtV(L.v)+'</tspan><title>'+escH(L.d.n+' — '+fmtV(L.v))+'</title></text>';
       });
     }
     // axe : mois, puis total du mois (plus gros, gras), puis année
