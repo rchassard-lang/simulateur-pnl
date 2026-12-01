@@ -57,11 +57,6 @@ h1{font-size:19px;font-weight:500;margin-bottom:3px}
 .pill-st{font-size:9.5px;font-weight:600;border-radius:3px;padding:2px 3px;width:84px}
 .pill-ss{font-size:10px;border-radius:3px;padding:2px 3px;width:134px;color:#444;background:#F0EDE6}
 .pill-ss.empty{color:#BBB;background:transparent}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:1.25rem}
-.kpi{background:#FFF;border:1px solid #E5E1D8;border-radius:7px;padding:10px 12px}
-.kpi-l{font-size:9px;font-weight:600;color:#999;text-transform:uppercase;letter-spacing:.06em}
-.kpi-v{font-size:19px;font-weight:500;margin-top:2px;line-height:1.1}
-.kpi-s{font-size:10px;color:#AAA;margin-top:2px}
 .sec{font-size:9px;font-weight:600;color:#999;margin:.9rem 0 .4rem;text-transform:uppercase;letter-spacing:.07em;display:flex;align-items:center;gap:8px}
 .sec::after{content:'';flex:1;height:1px;background:#E5E1D8}
 .tbl-wrap{background:#FFF;border:1px solid #E5E1D8;border-radius:8px;overflow-x:auto;margin-bottom:.25rem}
@@ -102,13 +97,19 @@ th.sorth .ar{color:#1A1A1A;font-size:9px;margin-left:2px}
 tr.subtotal-row td{background:#EFEDE6 !important;border-top:2px solid #D4D0C8;border-bottom:2px solid #D4D0C8;padding:6px 4px}
 .chk{width:14px;height:14px;cursor:pointer}
 .yr-tot{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 8px}
-.yr-c{background:#FFF;border:1px solid #E5E1D8;border-radius:7px;padding:7px 12px;min-width:120px}
+.yr-c{background:#FFF;border:1px solid #E5E1D8;border-radius:7px;padding:7px 12px;min-width:170px}
 .yr-c.cur{border-color:#1F7A4D;box-shadow:inset 0 0 0 1px #1F7A4D}
 .yr-c.all{background:#1A1A1A;border-color:#1A1A1A;color:#FFF}
 .yr-l{font-size:9px;font-weight:600;color:#999;text-transform:uppercase;letter-spacing:.06em}
 .yr-c.all .yr-l{color:#BBB}
 .yr-v{font-size:17px;font-weight:500;line-height:1.2;margin-top:2px}
-.yr-s{font-size:10px;color:#AAA}
+.yr-s{font-size:10px;color:#AAA;margin-bottom:3px}
+.yr-t{display:flex;align-items:center;gap:5px;font-size:11px;color:#666;line-height:1.6}
+.yr-t b{margin-left:auto;padding-left:10px;font-weight:600;color:#1A1A1A;font-variant-numeric:tabular-nums}
+.yr-t.dk{color:#CCC}.yr-t.dk b{color:#FFF}
+.yr-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.yr-c.emb{border-color:#B9A6E0;background:#FAF8FE}
+.yr-note{align-self:flex-end;font-size:10.5px;color:#AAA;padding:0 4px 4px}
 .mo-tg{display:inline-flex;border:1px solid #D4D0C8;border-radius:5px;overflow:hidden}
 .mo-tg button{font-size:11px;padding:3px 9px;border:none;background:#FFF;color:#666;cursor:pointer}
 .mo-tg button+button{border-left:1px solid #D4D0C8}
@@ -131,14 +132,13 @@ tr.subtotal-row td{background:#EFEDE6 !important;border-top:2px solid #D4D0C8;bo
   h1{font-size:17px}
   .sub{font-size:11px;margin-bottom:1rem}
   .mo-tg{display:none !important}
-  .kpi,.tbl-wrap,.tlbox,#pnl-svg-wrap,#margin-wrap{break-inside:avoid;box-shadow:none}
+  .yr-c,.tbl-wrap,.tlbox,#pnl-svg-wrap,#margin-wrap{break-inside:avoid;box-shadow:none}
   table{font-size:11px}
   th,td{padding:5px 6px}
   .sec{break-after:avoid;margin-top:1rem}
   tr.group-head,tr.subtotal-row{break-inside:avoid}
   /* Frise centrée */
   .tlbox{overflow:visible !important;display:flex;justify-content:center}
-  #tl{width:100% !important;min-width:0 !important;height:auto !important;margin:0 auto}
   /* Les deux graphiques P&L sur la même page */
   #pnl-group{break-inside:avoid;break-before:page}
   #pnl-group .sec:first-child{margin-top:0}
@@ -160,7 +160,7 @@ tr.subtotal-row td{background:#EFEDE6 !important;border-top:2px solid #D4D0C8;bo
 <div class="hdr">
   <div class="hdr-t">
     <h1>Simulateur P&L — Pipeline commercial</h1>
-    <p class="sub" id="subline">Pipeline · Côme Real Estate · Cochez les deals à closer, les KPIs et l'agenda s'actualisent.</p>
+    <p class="sub" id="subline">Pipeline · Côme Real Estate · Cochez les deals à closer, totaux et graphiques s'actualisent.</p>
   </div>
   <div class="flt" id="flt">
     <button id="refreshNotionBtn" type="button" style="background:#185FA5;border:1px solid #185FA5;color:#FFF" title="Ouvre le workflow GitHub qui relit Notion et met à jour la page (~1 min)">Run Workflow</button>
@@ -178,9 +178,22 @@ tr.subtotal-row td{background:#EFEDE6 !important;border-top:2px solid #D4D0C8;bo
   <div class="vt-pop" id="vtPop"></div>
 </div>
 
-<div class="kpis" id="kpis"></div>
 
-<div class="sec">Deals</div>
+<div class="sec" style="margin-top:0">Décaissements par mois · empilé par type · total au centre de la barre · P&L = upfront</div>
+<div class="legend">
+  <span class="li"><span class="ls" style="background:#378ADD;border-radius:50%"></span>Equity</span>
+  <span class="li"><span class="ls" style="background:#4A9E2F;border-radius:50%"></span>Bridge</span>
+  <span class="li"><span class="ls" style="background:#7F77DD;border-radius:50%"></span>Demeures</span>
+  <span class="li"><span class="ls" style="background:#D85A30;border-radius:50%"></span>Autre</span>
+  <span class="li"><span class="ls" style="background:#2D9B7D;border-radius:50%"></span>Broker</span>
+  <span class="mo-tg" id="moToggle" style="margin-left:auto">
+    <button type="button" data-m="sz" class="on">Notionnel (M€)</button><button type="button" data-m="pnl">P&L upfront (k€)</button>
+  </span>
+</div>
+<div class="yr-tot" id="mo-years"></div>
+<div class="tlbox" id="mo-wrap" style="padding:12px"></div>
+
+<div class="sec" style="margin-top:1.1rem">Deals</div>
 <div class="tbl-wrap">
 <table id="tbl">
 <thead>
@@ -202,31 +215,6 @@ tr.subtotal-row td{background:#EFEDE6 !important;border-top:2px solid #D4D0C8;bo
 <tbody id="tbody"></tbody>
 </table>
 </div>
-
-<div class="sec">Agenda · taille du symbole ∝ montant · couleur = type · bandes = regroupement</div>
-<div class="legend">
-  <span class="li"><span class="ls" style="background:#378ADD;border-radius:50%"></span>Equity</span>
-  <span class="li"><span class="ls" style="background:#4A9E2F;border-radius:50%"></span>Bridge</span>
-  <span class="li"><span class="ls" style="background:#7F77DD;border-radius:50%"></span>Demeures</span>
-  <span class="li"><span class="ls" style="background:#D85A30;border-radius:50%"></span>Autre</span>
-  <span class="li"><span class="ls" style="background:#2D9B7D;border-radius:50%"></span>Broker</span>
-  <span class="li" style="margin-left:8px"><span style="display:inline-block;width:18px;height:2px;background:#1F7A4D;margin-right:5px;vertical-align:middle"></span>Aujourd'hui</span>
-</div>
-<div class="tlbox"><svg id="tl" style="display:block;height:380px"></svg></div>
-
-<div class="sec" style="margin-top:1.1rem">Décaissements par mois · empilé par type · total au centre de la barre · totaux par année de décaissement</div>
-<div class="legend">
-  <span class="li"><span class="ls" style="background:#378ADD;border-radius:50%"></span>Equity</span>
-  <span class="li"><span class="ls" style="background:#4A9E2F;border-radius:50%"></span>Bridge</span>
-  <span class="li"><span class="ls" style="background:#7F77DD;border-radius:50%"></span>Demeures</span>
-  <span class="li"><span class="ls" style="background:#D85A30;border-radius:50%"></span>Autre</span>
-  <span class="li"><span class="ls" style="background:#2D9B7D;border-radius:50%"></span>Broker</span>
-  <span class="mo-tg" id="moToggle" style="margin-left:auto">
-    <button type="button" data-m="sz" class="on">Notionnel (M€)</button><button type="button" data-m="pnl">P&L (k€)</button>
-  </span>
-</div>
-<div class="yr-tot" id="mo-years"></div>
-<div class="tlbox" id="mo-wrap" style="padding:12px"></div>
 
 <div id="pnl-group">
 <div class="sec" style="margin-top:1.1rem">P&L par deal · k€ · upfront (plein) + promote (transparent)</div>
@@ -283,16 +271,12 @@ const iL={EQ:'Equity',BR:'Bridge SR',DE:'Demeures',AU:'Autre',BK:'Broker'};
 const CAT_ORDER=['Investis','En levée','Sécurisés','DD en cours'];
 const CAT_KEY={'Investis':'inv','En levée':'levee','Sécurisés':'secu','DD en cours':'dd'};
 const CAT_RANK={'Investis':0,'En levée':1,'Sécurisés':2,'DD en cours':3};
-const CATS_SECURISE=['Investis','En levée','Sécurisés'];
 // Valeur Notion du statut pour chaque catégorie (options du sélecteur Statut)
 const CAT_PR={'Investis':'1/ INVESTI','En levée':'2/ EN COURS x En levée','Sécurisés':'2/ EN COURS x Sécurisés','DD en cours':'2/ EN COURS x DD en cours'};
 // Couleur par statut (agenda + libellés)
 const CAT_COLOR={'Investis':'#5B4B8A','En levée':'#1F7A4D','Sécurisés':'#185FA5','DD en cours':'#9A7020'};
 // Titre de bloc affiché dans le tableau
 const CAT_TITLE={'Investis':'Deals investis','En levée':'Deals en levée','Sécurisés':'Deals sécurisés','DD en cours':'Deals en DD'};
-// Forme par instrument (agenda) : EQ=rond, BR=carré, DE=losange, AU=triangle, BK=hexagone
-const INSTR_SHAPE={EQ:'circle',BR:'circle',DE:'circle',AU:'circle',BK:'circle'};   // forme unique : seule la couleur (type) compte
-const INSTR_SHAPE_LABEL={EQ:'Equity',BR:'Bridge Senior',DE:'Demeures',AU:'Autre',BK:'Broker'};
 function catOf(pr){
   if(!pr)return'';
   const s=String(pr);
@@ -303,56 +287,6 @@ function catOf(pr){
   return hit||tail;
 }
 function catColor(pr){return CAT_COLOR[catOf(pr)]||'#9A7020';}
-// Coupe un libellé en au plus 2 lignes, équilibrées, sur un espace. Tronque si trop long.
-function wrapLabel(txt,maxPerLine){
-  txt=(txt||'').trim();
-  if(txt.length<=maxPerLine)return[txt];
-  const words=txt.split(' ');
-  if(words.length===1){
-    // un seul mot trop long : coupe brut
-    return[txt.slice(0,maxPerLine),txt.slice(maxPerLine,maxPerLine*2-1)+(txt.length>maxPerLine*2-1?'…':'')];
-  }
-  // cherche le point de coupe le plus équilibré
-  let best=1,bestDiff=1e9;
-  for(let i=1;i<words.length;i++){
-    const l1=words.slice(0,i).join(' ').length;
-    const l2=words.slice(i).join(' ').length;
-    const diff=Math.abs(l1-l2);
-    if(l1<=maxPerLine&&diff<bestDiff){bestDiff=diff;best=i;}
-  }
-  let l1=words.slice(0,best).join(' ');
-  let l2=words.slice(best).join(' ');
-  if(l2.length>maxPerLine)l2=l2.slice(0,maxPerLine-1)+'…';
-  return[l1,l2];
-}
-// Dessine une forme centrée en (cx,cy) de "rayon" r, remplie de fill
-function shapeSvg(instr,cx,cy,r,fill,strokeW){
-  const sw=strokeW||2.5;
-  const common='fill="'+fill+'" stroke="white" stroke-width="'+sw+'" opacity="0.95"';
-  const shape=INSTR_SHAPE[instr]||'circle';
-  if(shape==='square'){
-    const a=r*1.78; // côté ~ pour surface comparable au rond
-    return '<rect x="'+(cx-a/2).toFixed(1)+'" y="'+(cy-a/2).toFixed(1)+'" width="'+a.toFixed(1)+'" height="'+a.toFixed(1)+'" rx="3" '+common+'/>';
-  }
-  if(shape==='diamond'){
-    const d=r*1.3;
-    const pts=[[cx,cy-d],[cx+d,cy],[cx,cy+d],[cx-d,cy]].map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ');
-    return '<polygon points="'+pts+'" '+common+'/>';
-  }
-  if(shape==='triangle'){
-    const d=r*1.4;
-    const pts=[[cx,cy-d],[cx+d*0.92,cy+d*0.72],[cx-d*0.92,cy+d*0.72]].map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ');
-    return '<polygon points="'+pts+'" '+common+'/>';
-  }
-  if(shape==='hexagon'){
-    const d=r*1.18;const pts=[];
-    for(let k=0;k<6;k++){const ang=Math.PI/180*(60*k-30);pts.push((cx+d*Math.cos(ang)).toFixed(1)+','+(cy+d*Math.sin(ang)).toFixed(1));}
-    return '<polygon points="'+pts.join(' ')+'" '+common+'/>';
-  }
-  // circle par défaut
-  return '<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+r.toFixed(1)+'" '+common+'/>';
-}
-
 let sel=new Set(deals.map(function(d){return d.id;}));
 
 // --- Édition + persistance locale ---
@@ -722,53 +656,6 @@ function delDeal(id){
 function fmt(n){if(n===0)return'—';if(n>=1000)return(n/1000).toFixed(1)+' M€';return Math.round(n)+' k€'}
 function fmtD(s){if(!s)return'—';return new Date(s).toLocaleDateString('fr-FR',{day:'2-digit',month:'short'})}
 
-function calc(){
-  const s=visibleDeals().filter(function(d){return sel.has(d.id);});
-  function isSec(d){return CATS_SECURISE.indexOf(catOf(d.pr))>=0;}
-  const uf=s.reduce(function(a,d){return a+d.uf;},0);
-  const pm=s.reduce(function(a,d){return a+d.pm;},0);
-  const pmW=s.reduce(function(a,d){return a+d.pm*d.p;},0);
-  const sz=s.reduce(function(a,d){return a+d.sz;},0);
-  const tn=s.reduce(function(a,d){return d.t>0?a+d.t*d.sz:a;},0);
-  const td=s.reduce(function(a,d){return d.t>0?a+d.sz:a;},0);
-  const ufPond=s.reduce(function(a,d){return a+d.uf*d.p;},0);
-  const szSec=s.reduce(function(a,d){return isSec(d)?a+d.sz:a;},0);
-  const ufSec=s.reduce(function(a,d){return isSec(d)?a+d.uf:a;},0);
-  const pmSec=s.reduce(function(a,d){return isSec(d)?a+d.pm:a;},0);
-  const pnlSec=ufSec+pmSec;
-  // --- Ventilation par statut ---
-  const byCat={};
-  CAT_ORDER.forEach(function(c){byCat[c]={n:0,sz:0,uf:0,pm:0,pnl:0};});
-  s.forEach(function(d){
-    const c=catOf(d.pr);if(!byCat[c])byCat[c]={n:0,sz:0,uf:0,pm:0,pnl:0};
-    byCat[c].n+=1;byCat[c].sz+=d.sz||0;byCat[c].uf+=d.uf||0;byCat[c].pm+=d.pm||0;byCat[c].pnl+=(d.uf||0)+(d.pm||0);
-  });
-  return{n:s.length,sz:sz,szSec:szSec,uf:uf,ufPond:ufPond,ufSec:ufSec,pm:pm,pmW:pmW,pmSec:pmSec,pnlBrut:uf+pm,pnlPond:uf+pmW,pnlSec:pnlSec,tri:td>0?tn/td:0,byCat:byCat};
-}
-
-function renderKPIs(){
-  const k=calc();
-  const bc=k.byCat;
-  // Génère les 3 lignes grises de ventilation par statut pour une métrique donnée.
-  // getVal(cat) renvoie la valeur formatée pour ce statut.
-  function ventil(getVal){
-    return CAT_ORDER.map(function(c){
-      return '<div class="kpi-s" style="color:#999;font-size:11px">'+(c==='DD en cours'?'En DD':c==='En levée'?'En levée':c)+' : '+getVal(c)+'</div>';
-    }).join('');
-  }
-  document.getElementById('kpis').innerHTML=
-    '<div class="kpi"><div class="kpi-l">Deals</div><div class="kpi-v">'+k.n+'<span style="font-size:12px;color:#CCC"> /'+visibleDeals().length+'</span></div>'+
-      ventil(function(c){return String(bc[c]?bc[c].n:0);})+'</div>'+
-    '<div class="kpi"><div class="kpi-l">Notionnel</div><div class="kpi-v">'+k.sz.toFixed(1)+' M€</div>'+
-      ventil(function(c){return (bc[c]?bc[c].sz:0).toFixed(1)+' M€';})+'</div>'+
-    '<div class="kpi"><div class="kpi-l">Upfront</div><div class="kpi-v">'+fmt(k.uf)+'</div>'+
-      ventil(function(c){return fmt(bc[c]?bc[c].uf:0);})+'</div>'+
-    '<div class="kpi"><div class="kpi-l">Promote</div><div class="kpi-v">'+fmt(k.pm)+'</div>'+
-      ventil(function(c){return fmt(bc[c]?bc[c].pm:0);})+'</div>'+
-    '<div class="kpi"><div class="kpi-l">P&L Total</div><div class="kpi-v">'+fmt(k.pnlBrut)+'</div>'+
-      ventil(function(c){return fmt(bc[c]?bc[c].pnl:0);})+'</div>';
-}
-
 let sortState={col:null,dir:1};
 function sortDeals(){
   const arr=visibleDeals();
@@ -893,198 +780,6 @@ function renderTable(){
   });
 }
 
-function renderTimeline(){
-  const svg=document.getElementById('tl');
-  const MOIS=['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Août','Sept','Oct','Nov','Déc'];
-  const today=new Date();today.setHours(0,0,0,0);
-
-  const dwd=visibleDeals().filter(function(d){return d.ds&&sel.has(d.id);});
-  if(!dwd.length){
-    svg.removeAttribute('viewBox');
-    svg.style.width='100%';svg.style.minWidth='0';
-    svg.innerHTML='<text x="50%" y="50%" text-anchor="middle" font-size="14" fill="#CCC" font-family="-apple-system,sans-serif">Aucun deal avec une date sélectionné</text>';
-    return;
-  }
-
-  // --- Fenêtre : démarre au mois du 1er deal (ou mois courant), dure au moins 12 mois.
-  // Si des deals vont au-delà d'un an, la fenêtre s'étend jusqu'au dernier (et ça défile).
-  const times=[];
-  dwd.forEach(function(d){times.push(new Date(d.ds).getTime());if(d.de)times.push(new Date(d.de).getTime());});
-  let minT=Math.min.apply(null,times), maxT=Math.max.apply(null,times);
-  let firstD=new Date(minT);
-  let startD=new Date(firstD.getFullYear(),firstD.getMonth(),1);          // 1er jour du mois du 1er deal
-  // fin du mois du dernier deal
-  let lastD=new Date(maxT);
-  let endByData=new Date(lastD.getFullYear(),lastD.getMonth()+1,1);
-  // fin à 12 mois pleins après le début
-  let end12=new Date(startD.getFullYear(),startD.getMonth()+12,1);
-  // on prend le plus tardif des deux -> au moins 1 an, plus si des deals dépassent
-  let endD=endByData>end12?endByData:end12;
-  const range=endD-startD;
-
-  const nMonths=(endD.getFullYear()-startD.getFullYear())*12+(endD.getMonth()-startD.getMonth());
-  const BAND_LABEL_W=128;                             // colonne de gauche pour l'étiquette de bande
-  const pL=BAND_LABEL_W,pR=12,pT=44,pB=40;
-  const MONTH_W=92;                                  // largeur fixe par mois (px réels)
-  const iW=nMonths*MONTH_W;
-  const W=pL+iW+pR;
-
-  // Rayon ∝ montant (linéaire). Plancher 1 M€, plafond 20 M€ — contraste fort.
-  var R_MIN=11, R_MAX=72, SZ_MIN=1, SZ_MAX=20;
-  function rv(sz){
-    var v=Math.max(SZ_MIN,Math.min(sz,SZ_MAX));
-    var t=(v-SZ_MIN)/(SZ_MAX-SZ_MIN);
-    return Math.round(R_MIN+t*(R_MAX-R_MIN));
-  }
-  const RMAX=72;
-  function xp(d){return pL+((new Date(d)-startD)/range)*iW}
-
-  // --- Groupement par statut, dans l'ordre En levée -> Sécurisés -> DD en cours ---
-  // Anti-chevauchement CONFINÉ à chaque bande (sous-lignes internes).
-  // Hauteur de sous-ligne calibrée sur un rayon typique (pas le max absolu) pour resserrer.
-  var rMed=18;
-  if(dwd.length){
-    var rr=dwd.map(function(d){return rv(d.sz);}).sort(function(a,b){return a-b;});
-    rMed=rr[Math.floor(rr.length*0.7)]||18;          // ~70e percentile
-  }
-  const SUBLANE_H=Math.max(64,rMed*2+34);
-  // demi-largeur d'étiquette d'un deal (pour éviter le chevauchement des titres)
-  function halfLabelW(d){
-    const lines=wrapLabel(d.n?String(d.n).trim():'',14);
-    const maxLen=Math.max(lines[0].length,(lines[1]||'').length);
-    return (maxLen*6.4+10)/2;
-  }
-  const bands=[];                                    // {cat, color, deals:[...], nSub}
-  groupList(dwd).forEach(function(G){
-    const list=G.deals.slice();
-    list.sort(function(a,b){return new Date(a.ds)-new Date(b.ds);});
-    const lanes=[];
-    list.forEach(function(d){
-      const sx=xp(d.ds),ex=d.de?xp(d.de):sx,r=rv(d.sz);
-      const lw=halfLabelW(d);
-      // encombrement = max(rayon forme, demi-largeur étiquette) de chaque côté du centre
-      const half=Math.max(r,lw);
-      let li=0;
-      while(li<20){
-        const lane=lanes[li]||[];
-        const conflict=lane.some(function(it){
-          const ithalf=Math.max(it.r,it.lw);
-          return !(it.ex<sx-half-ithalf-4||it.sx>ex+half+ithalf+4);
-        });
-        if(!conflict){lanes[li]=lane;lanes[li].push({sx:sx,ex:ex,r:r,lw:lw});break}
-        li++;
-      }
-      d._sub=li;
-    });
-    let nSub=1;list.forEach(function(d){if(d._sub+1>nSub)nSub=d._sub+1;});
-    bands.push({cat:G.g.label,color:G.g.color||'#666',deals:list,nSub:nSub});
-  });
-
-  // Hauteur totale = somme des bandes
-  let totalSub=0;bands.forEach(function(b){totalSub+=b.nSub;});
-  const H=pT+pB+totalSub*SUBLANE_H+(bands.length-1)*10;   // +10 d'espace entre bandes
-
-  let s='';
-  // Grille mensuelle + labels
-  for(let m=0;m<=nMonths;m++){
-    const gd=new Date(startD.getFullYear(),startD.getMonth()+m,1);
-    const gx=xp(gd);
-    s+='<line x1="'+gx.toFixed(1)+'" y1="'+pT+'" x2="'+gx.toFixed(1)+'" y2="'+(H-pB)+'" stroke="#E8E4DC" stroke-width="0.5"/>';
-    if(m<nMonths){
-      const midd=new Date(startD.getFullYear(),startD.getMonth()+m,15);
-      const mx=xp(midd);
-      const an=gd.getFullYear();
-      const lbl=MOIS[gd.getMonth()]+(gd.getMonth()===0?" "+String(an).slice(2):"");
-      s+='<text x="'+mx.toFixed(1)+'" y="'+(H-pB+18)+'" text-anchor="middle" font-size="11" fill="#AAA" font-family="-apple-system,sans-serif">'+lbl+'</text>';
-    }
-  }
-
-  // --- Bandes de statut : fond, étiquette, puis les symboles ---
-  let bandTop=pT;
-  bands.forEach(function(b,bi){
-    const bandH=b.nSub*SUBLANE_H;
-    // fond léger teinté par la couleur du statut
-    s+='<rect x="'+pL+'" y="'+bandTop.toFixed(1)+'" width="'+iW+'" height="'+bandH.toFixed(1)+'" fill="'+b.color+'" opacity="0.05"/>';
-    // séparateur haut
-    s+='<line x1="'+pL+'" y1="'+bandTop.toFixed(1)+'" x2="'+(pL+iW)+'" y2="'+bandTop.toFixed(1)+'" stroke="'+b.color+'" stroke-width="1" opacity="0.35"/>';
-    // étiquette de bande à gauche
-    const midY=bandTop+bandH/2;
-    const bl=wrapLabel(String(b.cat).replace(/_/g,' '),15);
-    bl.forEach(function(ln,ix){
-      s+='<text x="'+(BAND_LABEL_W-12)+'" y="'+(midY-6-(bl.length-1-ix)*13).toFixed(1)+'" text-anchor="end" font-size="12" fill="'+b.color+'" font-weight="700" font-family="-apple-system,sans-serif">'+escH(ln)+'</text>';
-    });
-    s+='<text x="'+(BAND_LABEL_W-12)+'" y="'+(midY+10).toFixed(1)+'" text-anchor="end" font-size="10" fill="#BBB" font-family="-apple-system,sans-serif">'+b.deals.length+' deal'+(b.deals.length>1?'s':'')+'</text>';
-
-    // 1re passe : formes + montant, et préparation des étiquettes (position par défaut = au-dessus)
-    const labels=[];
-    b.deals.forEach(function(d){
-      const sx=xp(d.ds),ex=d.de?xp(d.de):sx;
-      const cy=bandTop+(d._sub+0.5)*SUBLANE_H;
-      const r=rv(d.sz);
-      const c=iC[d.i]||'#888';                       // couleur = type (même règle que tableau et graphiques)
-      if(d.de){
-        s+='<line x1="'+sx.toFixed(1)+'" y1="'+cy.toFixed(1)+'" x2="'+ex.toFixed(1)+'" y2="'+cy.toFixed(1)+'" stroke="'+c+'" stroke-width="3" opacity="0.45"/>';
-        s+=shapeSvg(d.i,ex,cy,r*0.55,c,1.5);
-      }
-      s+=shapeSvg(d.i,sx,cy,r,c,2.5);
-      const fs=Math.max(10,Math.min(13,Math.floor(r*0.6)));
-      const lbl=d.sz>=10?Math.round(d.sz)+'M':d.sz.toFixed(1)+'M';
-      s+='<text x="'+sx.toFixed(1)+'" y="'+cy.toFixed(1)+'" text-anchor="middle" dominant-baseline="middle" font-size="'+fs+'" fill="white" font-weight="700" font-family="-apple-system,sans-serif">'+lbl+'</text>';
-      const full=(d.n?String(d.n).trim():'');
-      const lines=wrapLabel(full,14);
-      const LH=13;
-      const maxLen=Math.max(lines[0].length,(lines[1]||'').length);
-      const tw=maxLen*6.4+10;
-      const boxH=lines.length*LH+4;
-      const isLastSub=(d._sub>=b.nSub-1);          // sur la dernière sous-ligne de la bande ?
-      labels.push({sx:sx,cy:cy,r:r,c:c,lines:lines,LH:LH,tw:tw,boxH:boxH,x1:sx-tw/2,x2:sx+tw/2,below:false,lockUp:isLastSub});
-    });
-
-    // Les étiquettes ne se chevauchent plus horizontalement (sous-lignes distinctes),
-    // donc on les place toutes au-dessus de leur forme.
-    // rendu des étiquettes
-    labels.forEach(function(L){
-      const boxTop=L.cy-L.r-6-L.boxH;
-      s+='<rect x="'+(L.sx-L.tw/2).toFixed(1)+'" y="'+boxTop.toFixed(1)+'" width="'+L.tw.toFixed(1)+'" height="'+L.boxH.toFixed(1)+'" rx="3" fill="#FFFFFF" opacity="0.88"/>';
-      L.lines.forEach(function(ln,idx){
-        const ly=boxTop+11+idx*L.LH;
-        s+='<text x="'+L.sx.toFixed(1)+'" y="'+ly.toFixed(1)+'" text-anchor="middle" font-size="10.5" fill="'+L.c+'" font-weight="600" font-family="-apple-system,sans-serif">'+ln+'</text>';
-      });
-    });
-
-    bandTop+=bandH+10;
-  });
-
-  // Ligne "aujourd'hui" par-dessus les bandes
-  if(today>=startD&&today<=endD){
-    const tx=xp(today).toFixed(1);
-    s+='<line x1="'+tx+'" y1="'+pT+'" x2="'+tx+'" y2="'+(H-pB)+'" stroke="#1F7A4D" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.85"/>';
-    s+='<text x="'+tx+'" y="'+(H-pB+18).toFixed(1)+'" text-anchor="middle" font-size="10" fill="#1F7A4D" font-family="-apple-system,sans-serif" font-weight="700">aujourd\'hui</text>';
-  }
-
-  // Trait de bascule d'année : 1er janvier de chaque année dans la fenêtre
-  for(let yr=startD.getFullYear()+1;yr<=endD.getFullYear();yr++){
-    const jan1=new Date(yr,0,1);
-    if(jan1>=startD&&jan1<=endD){
-      const yx=xp(jan1).toFixed(1);
-      s+='<line x1="'+yx+'" y1="'+pT+'" x2="'+yx+'" y2="'+(H-pB)+'" stroke="#999" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.7"/>';
-      s+='<text x="'+yx+'" y="'+(H-pB+18).toFixed(1)+'" text-anchor="middle" font-size="10" fill="#999" font-family="-apple-system,sans-serif" font-weight="700">'+yr+'</text>';
-    }
-  }
-
-  svg.setAttribute('viewBox','0 0 '+W+' '+H);
-  svg.removeAttribute('preserveAspectRatio');
-  svg.style.width=W+'px';
-  svg.style.minWidth=W+'px';
-  svg.style.height=H+'px';
-  svg.innerHTML=s;
-  // 1er affichage : défilement pour placer « aujourd'hui » au premier quart (les investis élargissent la fenêtre vers le passé)
-  if(!renderTimeline._scrolled&&today>=startD&&today<=endD){
-    const box=svg.parentNode;
-    if(box&&box.clientWidth){box.scrollLeft=Math.max(0,xp(today)-box.clientWidth*0.25);renderTimeline._scrolled=true;}
-  }
-}
-
 // --- Décaissements par mois, barres empilées par type, total au centre ---
 let MO_METRIC='sz';
 function renderMonthly(){
@@ -1094,7 +789,7 @@ function renderMonthly(){
   if(!s.length){wrap.innerHTML='<p style="color:#CCC;text-align:center;padding:2rem;font-size:13px">Aucun deal daté sélectionné</p>';return;}
   const MOIS=['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Août','Sept','Oct','Nov','Déc'];
   const isSz=MO_METRIC==='sz';
-  function val(d){return isSz?(+d.sz||0):((+d.uf||0)+(+d.pm||0));}
+  function val(d){return isSz?(+d.sz||0):(+d.uf||0);}   // P&L = upfront seul (promote = embarqué, carte dédiée)
   function fmtV(v){return isSz?(v>=10?Math.round(v):Math.round(v*10)/10)+' M€':(v>=1000?(Math.round(v/100)/10)+' M€':Math.round(v)+' k€');}
   function mk(dt){return dt.getFullYear()*12+dt.getMonth();}
   let k0=1e9,k1=-1e9;const by={};
@@ -1155,25 +850,39 @@ function renderMonthly(){
 function renderYearTotals(){
   const el=document.getElementById('mo-years');if(!el)return;
   const isSz=MO_METRIC==='sz';
-  function val(d){return isSz?(+d.sz||0):((+d.uf||0)+(+d.pm||0));}
+  function val(d){return isSz?(+d.sz||0):(+d.uf||0);}
   function fmtV(v){return isSz?(Math.round(v*10)/10).toFixed(1)+' M€':(v>=1000?(v/1000).toFixed(2)+' M€':Math.round(v)+' k€');}
   const cy=new Date().getFullYear();
   const s=visibleDeals().filter(function(d){return sel.has(d.id);});
-  const by={};let nd=0,nv=0;
+  function blank(){return{v:0,n:0,t:{}};}
+  function add(o,d){const v=val(d);o.v+=v;o.n++;o.t[d.i]=(o.t[d.i]||0)+v;}
+  const by={},all=blank();let nd=0,nv=0;
   s.forEach(function(d){
     if(!d.ds){nd++;nv+=val(d);return;}
     const y=new Date(d.ds).getFullYear();if(y<cy)return;
-    by[y]=by[y]||{v:0,n:0};by[y].v+=val(d);by[y].n++;
+    by[y]=by[y]||blank();add(by[y],d);add(all,d);
   });
   const years=Object.keys(by).map(Number).sort();
   if(years.indexOf(cy)<0)years.unshift(cy);
-  let tot=0,tn=0;
+  // détail par type (pastille couleur + montant), types non nuls uniquement
+  function split(o,dark){
+    return Object.keys(iL).filter(function(t){return o.t[t];}).map(function(t){
+      return '<div class="yr-t'+(dark?' dk':'')+'"><span class="yr-dot" style="background:'+iC[t]+'"></span>'+iL[t]+'<b>'+fmtV(o.t[t])+'</b></div>';
+    }).join('');
+  }
+  function nDeals(n){return n+' deal'+(n>1?'s':'');}
   let h=years.map(function(y){
-    const o=by[y]||{v:0,n:0};tot+=o.v;tn+=o.n;
-    return '<div class="yr-c'+(y===cy?' cur':'')+'"><div class="yr-l">'+(y===cy?'Année en cours · ':'')+y+'</div><div class="yr-v">'+fmtV(o.v)+'</div><div class="yr-s">'+o.n+' deal'+(o.n>1?'s':'')+'</div></div>';
+    const o=by[y]||blank();
+    return '<div class="yr-c'+(y===cy?' cur':'')+'"><div class="yr-l">'+(y===cy?'Année en cours · ':'')+y+'</div><div class="yr-v">'+fmtV(o.v)+'</div><div class="yr-s">'+nDeals(o.n)+'</div>'+split(o)+'</div>';
   }).join('');
-  h+='<div class="yr-c all"><div class="yr-l">Total '+cy+' et suivantes</div><div class="yr-v">'+fmtV(tot)+'</div><div class="yr-s">'+tn+' deal'+(tn>1?'s':'')+'</div></div>';
-  if(nd)h+='<div class="yr-c"><div class="yr-l">Sans date</div><div class="yr-v" style="color:#999">'+fmtV(nv)+'</div><div class="yr-s">'+nd+' deal'+(nd>1?'s':'')+' non compté'+(nd>1?'s':'')+'</div></div>';
+  h+='<div class="yr-c all"><div class="yr-l">Total '+cy+' et suivantes</div><div class="yr-v">'+fmtV(all.v)+'</div><div class="yr-s">'+nDeals(all.n)+'</div>'+split(all,true)+'</div>';
+  if(!isSz){
+    // P&L embarqué = promote de tous les deals sélectionnés (dont investis et sans date) : réalisé à la sortie, pas au décaissement
+    const emb=blank();
+    s.forEach(function(d){const v=+d.pm||0;if(!v)return;emb.v+=v;emb.n++;emb.t[d.i]=(emb.t[d.i]||0)+v;});
+    h+='<div class="yr-c emb"><div class="yr-l">P&L embarqué</div><div class="yr-v">'+fmtV(emb.v)+'</div><div class="yr-s">promote · '+nDeals(emb.n)+'</div>'+split(emb)+'</div>';
+  }
+  if(nd)h+='<div class="yr-note">'+nDeals(nd)+' sans date non compté'+(nd>1?'s':'')+' ('+fmtV(nv)+')</div>';
   el.innerHTML=h;
 }
 document.getElementById('moToggle').addEventListener('click',function(e){
@@ -1274,9 +983,9 @@ function updateSubline(){
   const act=VIEW.filters.filter(filterActive);
   const filt=act.length?(' · Filtres : '+act.map(filterSummary).join(' ; ')+' ('+nv+'/'+deals.length+')'):'';
   const grp=VIEW.groupBy?(' · Regroupé par '+VF[VIEW.groupBy].label.toLowerCase()):'';
-  el.textContent=nv+" deals"+filt+grp+" · Côme Real Estate · Cochez les deals à closer, les KPIs et l'agenda s'actualisent.";
+  el.textContent=nv+" deals"+filt+grp+" · Côme Real Estate · Cochez les deals à closer, totaux et graphiques s'actualisent.";
 }
-function renderAll(){renderViewBar();renderKPIs();renderTable();renderTimeline();renderMonthly();renderChart();renderMargin();updateChkAll();updateSubline();updateSortArrows()}
+function renderAll(){renderViewBar();renderTable();renderMonthly();renderChart();renderMargin();updateChkAll();updateSubline();updateSortArrows()}
 
 document.getElementById('chkAll').addEventListener('change',function(e){
   const vis=visibleDeals();
