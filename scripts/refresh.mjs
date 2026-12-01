@@ -63,11 +63,14 @@ function slug(s) {
     .trim();
 }
 
-function makeId(nom, i) {
+// Id stable : dérivé de l'id de page Notion (insensible à l'ordre et aux renommages),
+// pour que les modifications locales du simulateur restent rattachées au bon deal.
+function makeId(nom, pageId, i) {
   const base = (nom || "deal").toLowerCase()
     .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "").slice(0, 8);
-  return (base || "d") + i;
+  const suffix = (pageId || "").replace(/-/g, "").slice(-8) || String(i);
+  return (base || "d") + "_" + suffix;
 }
 
 // Construit une table { clé logique -> nom réel de la propriété } via slug().
@@ -172,7 +175,7 @@ function pageToDeal(pg, i, map) {
   }
   const sz = montant != null ? Math.round((montant / 1000) * 1000) / 1000 : 0;
   return {
-    id: makeId(nom, i), n: nom, sh: nom.slice(0, 14), sp: sponsor,
+    id: makeId(nom, pg.id, i), n: nom, sh: nom.slice(0, 14), sp: sponsor,
     i: INSTRUMENT_MAP[instrRaw] || "AU", pr: statut, ss, ds, de,
     p: proba != null ? proba : 0, sz,
     t: tri != null ? Math.round(tri * 1000) / 10 : 0,

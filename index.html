@@ -66,6 +66,7 @@ tr.low-proba.off td{opacity:.25}
 .ed{border:1px solid transparent;border-radius:4px;background:transparent;padding:2px 4px;font-family:inherit;transition:border .1s,background .1s;color:inherit;font-size:inherit}
 .ed:hover{border-color:#E0DDD5}
 .ed:focus{outline:none;border-color:#1A1A1A;background:#FFF}
+.ed[data-ovr]{border-bottom:1.5px dashed #C9772E;border-radius:4px 4px 0 0}
 select.ed{cursor:pointer;-webkit-appearance:none;appearance:none}
 .delDeal{border:none;background:transparent;color:#CCC;cursor:pointer;font-size:13px;padding:2px 4px}
 .delDeal:hover{color:#B4442A}
@@ -103,6 +104,7 @@ tr.subtotal-row td{background:#EFEDE6 !important;border-top:2px solid #D4D0C8;bo
   #pnl-group{break-inside:avoid;break-before:page}
   #pnl-group .sec:first-child{margin-top:0}
   .ed{border:none !important;background:transparent !important}
+  .ed[data-ovr]{border-bottom:none !important}
   input.ed,select.ed{-webkit-appearance:none;appearance:none}
   a[href]:after{content:""}
 }
@@ -295,23 +297,82 @@ function shapeSvg(instr,cx,cy,r,fill,strokeW){
 let sel=new Set(deals.map(function(d){return d.id;}));
 
 // --- Édition + persistance locale ---
+// Notion (bloc deals ci-dessus) reste la source. Le navigateur ne mémorise que les ÉCARTS :
+//   edits   : {id: {champ: valeur}}  champs modifiés à la main
+//   added   : [deal]                 deals créés via « + Deal »
+//   deleted : [id]                   deals Notion masqués via la corbeille
+// Un refresh Notion met donc à jour tout ce qui n'a pas été modifié localement.
+const BASE=deals.map(function(d){return Object.assign({},d);});
+const BASE_BY_ID={};BASE.forEach(function(d){BASE_BY_ID[d.id]=d;});
+const OVR_KEY='cre_pnl_ovr_v1',LEGACY_KEY='cre_pnl_deals';
+const EDIT_FIELDS=['n','sh','sp','i','pr','ss','ds','de','p','sz','t','uf','pm'];
+function sameVal(a,b){
+  if((a===null||a===undefined||a==='')&&(b===null||b===undefined||b===''))return true;
+  if(typeof a==='number'||typeof b==='number')return Math.abs((+a||0)-(+b||0))<1e-9;
+  return String(a)===String(b);
+}
+function diffFields(d,b){
+  const o={};let any=false;
+  EDIT_FIELDS.forEach(function(f){if(!sameVal(d[f],b[f])){o[f]=d[f]===undefined?null:d[f];any=true;}});
+  return any?o:null;
+}
+function buildOverrides(list){
+  const ovr={edits:{},added:[],deleted:[]};
+  const seen={};
+  list.forEach(function(d){
+    const b=BASE_BY_ID[d.id];
+    if(b){seen[d.id]=true;const df=diffFields(d,b);if(df)ovr.edits[d.id]=df;}
+    else ovr.added.push(d);
+  });
+  BASE.forEach(function(b){if(!seen[b.id])ovr.deleted.push(b.id);});
+  return ovr;
+}
+function applyOverrides(ovr){
+  const del={};(ovr.deleted||[]).forEach(function(id){del[id]=true;});
+  const out=BASE.filter(function(b){return !del[b.id];}).map(function(b){
+    const d=Object.assign({},b);const e=(ovr.edits||{})[b.id];
+    if(e)Object.keys(e).forEach(function(f){d[f]=e[f];});
+    return d;
+  });
+  return out.concat((ovr.added||[]).map(function(d){return Object.assign({ss:null},d);}));
+}
+// Migration de l'ancienne sauvegarde (copie complète des deals, ids positionnels).
+// Rapprochement par nom ; un ancien deal introuvable dans Notion est abandonné (sorti du pipe),
+// sauf s'il avait été créé à la main (id "new…"). Les deals Notion absents de l'ancienne copie restent visibles.
+function migrateLegacy(arr){
+  const ovr={edits:{},added:[],deleted:[]};
+  const used={};
+  arr.forEach(function(d){
+    if(String(d.id||'').indexOf('new')===0){ovr.added.push(d);return;}
+    const b=BASE.find(function(x){return !used[x.id]&&x.n===d.n;});
+    if(!b)return;
+    used[b.id]=true;
+    const cp=Object.assign({},d);if(cp.ss===undefined)cp.ss=b.ss;
+    const df=diffFields(cp,b);if(df)ovr.edits[b.id]=df;
+  });
+  return ovr;
+}
+let OVR={edits:{},added:[],deleted:[]};
 try{
-  const saved=localStorage.getItem('cre_pnl_deals');
-  if(saved){
-    const arr=JSON.parse(saved);
-    if(Array.isArray(arr)&&arr.length){
-      // Les sauvegardes locales antérieures n'ont pas "ss" : on le reprend des données Notion (id puis nom).
-      const fresh=deals;
-      arr.forEach(function(d){
-        if(d.ss!==undefined)return;
-        const f=fresh.find(function(x){return x.id===d.id&&x.n===d.n;})||fresh.find(function(x){return x.n===d.n;});
-        d.ss=f&&f.ss?f.ss:null;
-      });
-      deals=arr;
+  const raw=localStorage.getItem(OVR_KEY);
+  if(raw){const o=JSON.parse(raw);if(o&&typeof o==='object')OVR=o;}
+  else{
+    const legacy=JSON.parse(localStorage.getItem(LEGACY_KEY)||'null');
+    if(Array.isArray(legacy)&&legacy.length){
+      OVR=migrateLegacy(legacy);
+      localStorage.setItem(OVR_KEY,JSON.stringify(OVR));
     }
-    sel=new Set(deals.map(function(d){return d.id;}));
+    localStorage.removeItem(LEGACY_KEY);
   }
 }catch(e){}
+deals=applyOverrides(OVR);
+sel=new Set(deals.map(function(d){return d.id;}));
+function isOvr(id,f){const e=OVR.edits&&OVR.edits[id];return !!(e&&Object.prototype.hasOwnProperty.call(e,f));}
+function ovrTitle(id,f){
+  const b=BASE_BY_ID[id];if(!b||!isOvr(id,f))return'';
+  let v=b[f];if(f==='p')v=Math.round((v||0)*100)+' %';
+  return ' data-ovr="1" title="Modifié localement — valeur Notion : '+String(v===null||v===undefined||v===''?'vide':v).replace(/"/g,'&quot;')+'"';
+}
 // --- Filtre sous-statut : on mémorise les valeurs EXCLUES (une nouvelle valeur Notion reste visible) ---
 const SS_EMPTY='__vide__';
 function ssKey(d){return d&&d.ss?String(d.ss):SS_EMPTY;}
@@ -353,10 +414,11 @@ function renderSsFilter(){
     }).join('');
 }
 function savePnl(){
-  try{localStorage.setItem('cre_pnl_deals',JSON.stringify(deals));}catch(e){}
+  OVR=buildOverrides(deals);
+  try{localStorage.setItem(OVR_KEY,JSON.stringify(OVR));}catch(e){}
 }
 function resetPnl(){
-  try{localStorage.removeItem('cre_pnl_deals');}catch(e){}
+  try{localStorage.removeItem(OVR_KEY);localStorage.removeItem(LEGACY_KEY);}catch(e){}
   location.reload();
 }
 function addDeal(){
@@ -465,13 +527,13 @@ function renderTable(){
     return '<tr class="'+rowClass+'" data-id="'+d.id+'">'+
       '<td><input class="chk" type="checkbox" '+(on?'checked':'')+' data-id="'+d.id+'"></td>'+
       '<td><select class="ed" data-id="'+d.id+'" data-f="i" style="width:72px;font-size:9px;font-weight:600;color:#FFF;background-color:'+pillBg+';border-radius:3px;padding:2px 3px;text-align:center">'+optI+'</select></td>'+
-      '<td><input class="ed '+nameClass+'" data-id="'+d.id+'" data-f="n" value="'+(d.n||'').replace(/"/g,'&quot;')+'" style="width:128px"><input class="ed sp-inline" data-id="'+d.id+'" data-f="sp" value="'+(d.sp||'').replace(/"/g,'&quot;')+'" placeholder="sponsor" style="width:78px"></td>'+
-      '<td class="num"><input class="ed" data-id="'+d.id+'" data-f="sz" value="'+(+d.sz).toFixed(2)+'" style="width:40px;text-align:right;font-weight:500"> M€</td>'+
-      '<td class="num"><input class="ed" data-id="'+d.id+'" data-f="p" value="'+Math.round(d.p*100)+'" style="width:30px;text-align:right;color:#666">%</td>'+
-      '<td><input class="ed" type="date" data-id="'+d.id+'" data-f="ds" value="'+dsv+'" style="width:112px;color:#777;font-size:10.5px"></td>'+
-      '<td class="num"><input class="ed" data-id="'+d.id+'" data-f="t" value="'+d.t+'" style="width:34px;text-align:right;color:#666">%</td>'+
-      '<td class="num"><input class="ed" data-id="'+d.id+'" data-f="uf" value="'+d.uf+'" style="width:38px;text-align:right;font-weight:500"> k€</td>'+
-      '<td class="num"><input class="ed" data-id="'+d.id+'" data-f="pm" value="'+d.pm+'" style="width:42px;text-align:right;font-weight:500"> k€</td>'+
+      '<td><input class="ed '+nameClass+'" data-id="'+d.id+'" data-f="n"'+ovrTitle(d.id,'n')+' value="'+(d.n||'').replace(/"/g,'&quot;')+'" style="width:128px"><input class="ed sp-inline" data-id="'+d.id+'" data-f="sp"'+ovrTitle(d.id,'sp')+' value="'+(d.sp||'').replace(/"/g,'&quot;')+'" placeholder="sponsor" style="width:78px"></td>'+
+      '<td class="num"><input class="ed" data-id="'+d.id+'" data-f="sz"'+ovrTitle(d.id,'sz')+' value="'+(+d.sz).toFixed(2)+'" style="width:40px;text-align:right;font-weight:500"> M€</td>'+
+      '<td class="num"><input class="ed" data-id="'+d.id+'" data-f="p"'+ovrTitle(d.id,'p')+' value="'+Math.round(d.p*100)+'" style="width:30px;text-align:right;color:#666">%</td>'+
+      '<td><input class="ed" type="date" data-id="'+d.id+'" data-f="ds"'+ovrTitle(d.id,'ds')+' value="'+dsv+'" style="width:112px;color:#777;font-size:10.5px"></td>'+
+      '<td class="num"><input class="ed" data-id="'+d.id+'" data-f="t"'+ovrTitle(d.id,'t')+' value="'+d.t+'" style="width:34px;text-align:right;color:#666">%</td>'+
+      '<td class="num"><input class="ed" data-id="'+d.id+'" data-f="uf"'+ovrTitle(d.id,'uf')+' value="'+d.uf+'" style="width:38px;text-align:right;font-weight:500"> k€</td>'+
+      '<td class="num"><input class="ed" data-id="'+d.id+'" data-f="pm"'+ovrTitle(d.id,'pm')+' value="'+d.pm+'" style="width:42px;text-align:right;font-weight:500"> k€</td>'+
       '<td style="text-align:center;width:30px"><button class="delDeal" data-id="'+d.id+'" title="Supprimer">🗑</button></td>'+
     '</tr>';
   });
