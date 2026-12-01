@@ -787,9 +787,9 @@ function renderMonthly(){
   const raw=maxT/4,pw=Math.pow(10,Math.floor(Math.log10(raw)));
   const step=[1,2,2.5,5,10].map(function(f){return f*pw;}).find(function(v){return v>=raw;});
   const nT=Math.ceil(maxT/step);maxT=step*nT;
-  // colonnes : mois avec deals larges (barre + libellés à droite), mois vides resserrés
-  const BAR=34,LBL=112,COL_ON=BAR+LBL+14,COL_OFF=38;
-  const pL=50,pR=10,pT=14,plotH=300,pB=62;
+  // colonnes : barre large (libellés au centre des segments) ; mois vides resserrés
+  const BAR=104,COL_ON=BAR+16,COL_OFF=38;
+  const pL=50,pR=10,pT=14,plotH=360,pB=62;
   const xs=[];let x=pL;
   months.forEach(function(m){xs.push(x);x+=m.deals.length?COL_ON:COL_OFF;});
   const W=Math.max((wrap.clientWidth||900)-24,x+pR),H=pT+plotH+pB;
@@ -804,7 +804,7 @@ function renderMonthly(){
   const kt=mk(new Date());
   months.forEach(function(m,ix){
     const on=m.deals.length>0,cw=on?COL_ON:COL_OFF,x0=xs[ix];
-    const bx=on?x0+6:x0+cw/2,cx=on?bx+BAR/2:bx;
+    const bx=on?x0+8:x0+cw/2,cx=on?bx+BAR/2:bx;
     const yr=Math.floor(m.k/12),mo=m.k%12;
     if(m.k===kt)g+='<rect x="'+x0.toFixed(1)+'" y="'+pT+'" width="'+cw+'" height="'+plotH+'" fill="#1F7A4D" opacity="0.06"/>';
     // segments : un par deal, empilés par type
@@ -815,17 +815,15 @@ function renderMonthly(){
       labels.push({d:d,v:v,ty:(y1+y2)/2});
       acc+=v;
     });
-    // libellés à droite de la barre (petit, noir), écartés pour ne pas se chevaucher
+    // libellés au centre de chaque segment (petit, noir) ; segments fins : libellés écartés pour ne pas se chevaucher
     if(labels.length){
-      const GAP=11,minY=pT+5,maxY=pT+plotH-4;
+      const GAP=10.5,minY=pT+5;
       labels.sort(function(a,b){return b.ty-a.ty;});        // du bas vers le haut
-      labels.forEach(function(L,i){L.y=Math.min(L.ty,maxY);if(i>0&&labels[i-1].y-L.y<GAP)L.y=labels[i-1].y-GAP;});
+      labels.forEach(function(L,i){L.y=L.ty;if(i>0&&labels[i-1].y-L.y<GAP)L.y=labels[i-1].y-GAP;});
       const over=minY-labels[labels.length-1].y;
       if(over>0)labels.forEach(function(L){L.y+=over;});
-      const lx=bx+BAR+5;
       labels.forEach(function(L){
-        if(Math.abs(L.y-L.ty)>2)g+='<line x1="'+(bx+BAR).toFixed(1)+'" y1="'+L.ty.toFixed(1)+'" x2="'+(lx-1).toFixed(1)+'" y2="'+L.y.toFixed(1)+'" stroke="#BBB" stroke-width="0.6"/>';
-        g+='<text x="'+lx.toFixed(1)+'" y="'+(L.y+3).toFixed(1)+'" font-size="9" fill="#1A1A1A" '+F+'>'+escH(short(L.d.n,17))+' <tspan font-weight="600">'+fmtD(L.v)+'</tspan><title>'+escH(L.d.n+' — '+fmtV(L.v))+'</title></text>';
+        g+='<text x="'+cx.toFixed(1)+'" y="'+L.y.toFixed(1)+'" text-anchor="middle" dominant-baseline="central" font-size="9" fill="#1A1A1A" stroke="rgba(255,255,255,.55)" stroke-width="1.4" paint-order="stroke" '+F+'>'+escH(short(L.d.n,15))+' <tspan font-weight="700">'+fmtD(L.v)+'</tspan><title>'+escH(L.d.n+' — '+fmtV(L.v))+'</title></text>';
       });
     }
     // axe : mois, puis total du mois (plus gros, gras), puis année
