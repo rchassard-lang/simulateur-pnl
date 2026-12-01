@@ -101,6 +101,14 @@ th.sorth:hover{color:#1A1A1A}
 th.sorth .ar{color:#1A1A1A;font-size:9px;margin-left:2px}
 tr.subtotal-row td{background:#EFEDE6 !important;border-top:2px solid #D4D0C8;border-bottom:2px solid #D4D0C8;padding:6px 4px}
 .chk{width:14px;height:14px;cursor:pointer}
+.yr-tot{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 8px}
+.yr-c{background:#FFF;border:1px solid #E5E1D8;border-radius:7px;padding:7px 12px;min-width:120px}
+.yr-c.cur{border-color:#1F7A4D;box-shadow:inset 0 0 0 1px #1F7A4D}
+.yr-c.all{background:#1A1A1A;border-color:#1A1A1A;color:#FFF}
+.yr-l{font-size:9px;font-weight:600;color:#999;text-transform:uppercase;letter-spacing:.06em}
+.yr-c.all .yr-l{color:#BBB}
+.yr-v{font-size:17px;font-weight:500;line-height:1.2;margin-top:2px}
+.yr-s{font-size:10px;color:#AAA}
 .mo-tg{display:inline-flex;border:1px solid #D4D0C8;border-radius:5px;overflow:hidden}
 .mo-tg button{font-size:11px;padding:3px 9px;border:none;background:#FFF;color:#666;cursor:pointer}
 .mo-tg button+button{border-left:1px solid #D4D0C8}
@@ -195,38 +203,39 @@ tr.subtotal-row td{background:#EFEDE6 !important;border-top:2px solid #D4D0C8;bo
 </table>
 </div>
 
-<div class="sec">Agenda · taille du symbole ∝ montant · forme et couleur = type · bandes = regroupement</div>
+<div class="sec">Agenda · taille du symbole ∝ montant · couleur = type · bandes = regroupement</div>
 <div class="legend">
-  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><rect x="1.5" y="1.5" width="11" height="11" rx="2" fill="#378ADD"/></svg>Equity</span>
-  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><circle cx="7" cy="7" r="6" fill="#4A9E2F"/></svg>Bridge</span>
-  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><polygon points="7,1 13,7 7,13 1,7" fill="#7F77DD"/></svg>Demeures</span>
-  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><polygon points="7,1.5 13,12.5 1,12.5" fill="#D85A30"/></svg>Autre</span>
-  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><polygon points="7,1 12.2,4 12.2,10 7,13 1.8,10 1.8,4" fill="#2D9B7D"/></svg>Broker</span>
+  <span class="li"><span class="ls" style="background:#378ADD;border-radius:50%"></span>Equity</span>
+  <span class="li"><span class="ls" style="background:#4A9E2F;border-radius:50%"></span>Bridge</span>
+  <span class="li"><span class="ls" style="background:#7F77DD;border-radius:50%"></span>Demeures</span>
+  <span class="li"><span class="ls" style="background:#D85A30;border-radius:50%"></span>Autre</span>
+  <span class="li"><span class="ls" style="background:#2D9B7D;border-radius:50%"></span>Broker</span>
   <span class="li" style="margin-left:8px"><span style="display:inline-block;width:18px;height:2px;background:#1F7A4D;margin-right:5px;vertical-align:middle"></span>Aujourd'hui</span>
 </div>
 <div class="tlbox"><svg id="tl" style="display:block;height:380px"></svg></div>
 
-<div class="sec" style="margin-top:1.1rem">Décaissements par mois · empilé par type · total au centre de la barre</div>
+<div class="sec" style="margin-top:1.1rem">Décaissements par mois · empilé par type · total au centre de la barre · totaux par année de décaissement</div>
 <div class="legend">
-  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><rect x="1.5" y="1.5" width="11" height="11" rx="2" fill="#378ADD"/></svg>Equity</span>
-  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><circle cx="7" cy="7" r="6" fill="#4A9E2F"/></svg>Bridge</span>
-  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><polygon points="7,1 13,7 7,13 1,7" fill="#7F77DD"/></svg>Demeures</span>
-  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><polygon points="7,1.5 13,12.5 1,12.5" fill="#D85A30"/></svg>Autre</span>
-  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><polygon points="7,1 12.2,4 12.2,10 7,13 1.8,10 1.8,4" fill="#2D9B7D"/></svg>Broker</span>
+  <span class="li"><span class="ls" style="background:#378ADD;border-radius:50%"></span>Equity</span>
+  <span class="li"><span class="ls" style="background:#4A9E2F;border-radius:50%"></span>Bridge</span>
+  <span class="li"><span class="ls" style="background:#7F77DD;border-radius:50%"></span>Demeures</span>
+  <span class="li"><span class="ls" style="background:#D85A30;border-radius:50%"></span>Autre</span>
+  <span class="li"><span class="ls" style="background:#2D9B7D;border-radius:50%"></span>Broker</span>
   <span class="mo-tg" id="moToggle" style="margin-left:auto">
     <button type="button" data-m="sz" class="on">Notionnel (M€)</button><button type="button" data-m="pnl">P&L (k€)</button>
   </span>
 </div>
+<div class="yr-tot" id="mo-years"></div>
 <div class="tlbox" id="mo-wrap" style="padding:12px"></div>
 
 <div id="pnl-group">
 <div class="sec" style="margin-top:1.1rem">P&L par deal · k€ · upfront (plein) + promote (transparent)</div>
 <div class="legend">
-  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><rect x="1.5" y="1.5" width="11" height="11" rx="2" fill="#378ADD"/></svg>Equity</span>
-  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><circle cx="7" cy="7" r="6" fill="#4A9E2F"/></svg>Bridge</span>
-  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><polygon points="7,1 13,7 7,13 1,7" fill="#7F77DD"/></svg>Demeures</span>
-  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><polygon points="7,1.5 13,12.5 1,12.5" fill="#D85A30"/></svg>Autre</span>
-  <span class="li"><svg width="14" height="14" style="vertical-align:middle"><polygon points="7,1 12.2,4 12.2,10 7,13 1.8,10 1.8,4" fill="#2D9B7D"/></svg>Broker</span>
+  <span class="li"><span class="ls" style="background:#378ADD;border-radius:50%"></span>Equity</span>
+  <span class="li"><span class="ls" style="background:#4A9E2F;border-radius:50%"></span>Bridge</span>
+  <span class="li"><span class="ls" style="background:#7F77DD;border-radius:50%"></span>Demeures</span>
+  <span class="li"><span class="ls" style="background:#D85A30;border-radius:50%"></span>Autre</span>
+  <span class="li"><span class="ls" style="background:#2D9B7D;border-radius:50%"></span>Broker</span>
   <span class="li" style="margin-left:8px"><span class="ls" style="background:#888"></span>upfront</span>
   <span class="li"><span class="ls" style="background:#888;opacity:.4"></span>promote</span>
 </div>
@@ -282,7 +291,7 @@ const CAT_COLOR={'Investis':'#5B4B8A','En levée':'#1F7A4D','Sécurisés':'#185F
 // Titre de bloc affiché dans le tableau
 const CAT_TITLE={'Investis':'Deals investis','En levée':'Deals en levée','Sécurisés':'Deals sécurisés','DD en cours':'Deals en DD'};
 // Forme par instrument (agenda) : EQ=rond, BR=carré, DE=losange, AU=triangle, BK=hexagone
-const INSTR_SHAPE={EQ:'square',BR:'circle',DE:'diamond',AU:'triangle',BK:'hexagon'};
+const INSTR_SHAPE={EQ:'circle',BR:'circle',DE:'circle',AU:'circle',BK:'circle'};   // forme unique : seule la couleur (type) compte
 const INSTR_SHAPE_LABEL={EQ:'Equity',BR:'Bridge Senior',DE:'Demeures',AU:'Autre',BK:'Broker'};
 function catOf(pr){
   if(!pr)return'';
@@ -1080,6 +1089,7 @@ function renderTimeline(){
 let MO_METRIC='sz';
 function renderMonthly(){
   const wrap=document.getElementById('mo-wrap');if(!wrap)return;
+  renderYearTotals();
   const s=visibleDeals().filter(function(d){return sel.has(d.id)&&d.ds;});
   if(!s.length){wrap.innerHTML='<p style="color:#CCC;text-align:center;padding:2rem;font-size:13px">Aucun deal daté sélectionné</p>';return;}
   const MOIS=['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Août','Sept','Oct','Nov','Déc'];
@@ -1140,6 +1150,31 @@ function renderMonthly(){
   g+='<line x1="'+pL+'" y1="'+(pT+plotH)+'" x2="'+(W-pR)+'" y2="'+(pT+plotH)+'" stroke="#D4D0C8" stroke-width="1"/>';
   g+='</svg>';
   wrap.innerHTML=g;
+}
+// Totaux par année de décaissement : année en cours + années à venir (suit filtres, cases cochées et bascule)
+function renderYearTotals(){
+  const el=document.getElementById('mo-years');if(!el)return;
+  const isSz=MO_METRIC==='sz';
+  function val(d){return isSz?(+d.sz||0):((+d.uf||0)+(+d.pm||0));}
+  function fmtV(v){return isSz?(Math.round(v*10)/10).toFixed(1)+' M€':(v>=1000?(v/1000).toFixed(2)+' M€':Math.round(v)+' k€');}
+  const cy=new Date().getFullYear();
+  const s=visibleDeals().filter(function(d){return sel.has(d.id);});
+  const by={};let nd=0,nv=0;
+  s.forEach(function(d){
+    if(!d.ds){nd++;nv+=val(d);return;}
+    const y=new Date(d.ds).getFullYear();if(y<cy)return;
+    by[y]=by[y]||{v:0,n:0};by[y].v+=val(d);by[y].n++;
+  });
+  const years=Object.keys(by).map(Number).sort();
+  if(years.indexOf(cy)<0)years.unshift(cy);
+  let tot=0,tn=0;
+  let h=years.map(function(y){
+    const o=by[y]||{v:0,n:0};tot+=o.v;tn+=o.n;
+    return '<div class="yr-c'+(y===cy?' cur':'')+'"><div class="yr-l">'+(y===cy?'Année en cours · ':'')+y+'</div><div class="yr-v">'+fmtV(o.v)+'</div><div class="yr-s">'+o.n+' deal'+(o.n>1?'s':'')+'</div></div>';
+  }).join('');
+  h+='<div class="yr-c all"><div class="yr-l">Total '+cy+' et suivantes</div><div class="yr-v">'+fmtV(tot)+'</div><div class="yr-s">'+tn+' deal'+(tn>1?'s':'')+'</div></div>';
+  if(nd)h+='<div class="yr-c"><div class="yr-l">Sans date</div><div class="yr-v" style="color:#999">'+fmtV(nv)+'</div><div class="yr-s">'+nd+' deal'+(nd>1?'s':'')+' non compté'+(nd>1?'s':'')+'</div></div>';
+  el.innerHTML=h;
 }
 document.getElementById('moToggle').addEventListener('click',function(e){
   const m=e.target.dataset.m;if(!m)return;
