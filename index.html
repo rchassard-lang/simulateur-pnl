@@ -176,7 +176,7 @@ tr.subtotal-row td{background:#EFEDE6 !important;border-top:2px solid #D4D0C8;bo
 </div>
 
 
-<div class="sec" style="margin-top:0">Décaissements par mois · empilé par type · total au centre de la barre · P&L = upfront</div>
+<div class="sec" style="margin-top:0">Décaissements par mois · empilé par type · total sous le mois · P&L = upfront</div>
 <div class="legend">
   <span class="li"><span class="ls" style="background:#378ADD;border-radius:50%"></span>Equity</span>
   <span class="li"><span class="ls" style="background:#4A9E2F;border-radius:50%"></span>Bridge</span>
@@ -765,62 +765,72 @@ let MO_METRIC='sz';
 function renderMonthly(){
   const wrap=document.getElementById('mo-wrap');if(!wrap)return;
   renderYearTotals();
-  const s=visibleDeals().filter(function(d){return sel.has(d.id)&&d.ds;});
-  if(!s.length){wrap.innerHTML='<p style="color:#CCC;text-align:center;padding:2rem;font-size:13px">Aucun deal daté sélectionné</p>';return;}
-  const MOIS=['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Août','Sept','Oct','Nov','Déc'];
   const isSz=MO_METRIC==='sz';
   function val(d){return isSz?(+d.sz||0):(+d.uf||0);}   // P&L = upfront seul (promote = embarqué, carte dédiée)
+  const s=visibleDeals().filter(function(d){return sel.has(d.id)&&d.ds&&val(d)>0;});
+  if(!s.length){wrap.innerHTML='<p style="color:#CCC;text-align:center;padding:2rem;font-size:13px">Aucun deal daté sélectionné</p>';return;}
+  const MOIS=['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Août','Sept','Oct','Nov','Déc'];
   function fmtV(v){return isSz?(v>=10?Math.round(v):Math.round(v*10)/10)+' M€':(v>=1000?(Math.round(v/100)/10)+' M€':Math.round(v)+' k€');}
+  function fmtD(v){return isSz?(Math.round(v*10)/10).toFixed(1)+'M':Math.round(v)+'k';}
+  function short(n,max){n=String(n||'').trim();return n.length>max?n.slice(0,max-1)+'…':n;}
   function mk(dt){return dt.getFullYear()*12+dt.getMonth();}
+  const typeRank={};Object.keys(iL).forEach(function(t,i){typeRank[t]=i;});
   let k0=1e9,k1=-1e9;const by={};
   s.forEach(function(d){const k=mk(new Date(d.ds));k0=Math.min(k0,k);k1=Math.max(k1,k);(by[k]=by[k]||[]).push(d);});
-  const types=Object.keys(iL);
   const months=[];
   for(let k=k0;k<=k1;k++){
-    const seg={};let tot=0;
-    (by[k]||[]).forEach(function(d){seg[d.i]=(seg[d.i]||0)+val(d);tot+=val(d);});
-    months.push({k:k,seg:seg,tot:tot,deals:by[k]||[]});
+    const list=(by[k]||[]).slice().sort(function(a,b){return (typeRank[a.i]-typeRank[b.i])||(val(b)-val(a));});
+    let tot=0;list.forEach(function(d){tot+=val(d);});
+    months.push({k:k,deals:list,tot:tot});
   }
   let maxT=0;months.forEach(function(m){if(m.tot>maxT)maxT=m.tot;});if(!maxT)maxT=1;
-  // graduations rondes (1, 2, 2.5, 5 × 10^n)
   const raw=maxT/4,pw=Math.pow(10,Math.floor(Math.log10(raw)));
   const step=[1,2,2.5,5,10].map(function(f){return f*pw;}).find(function(v){return v>=raw;});
   const nT=Math.ceil(maxT/step);maxT=step*nT;
-  const pL=50,pR=10,pT=14,pB=34,plotH=230;
-  const avail=(wrap.clientWidth||900)-24;
-  const colW=Math.max(46,Math.min(90,(avail-pL-pR)/months.length));
-  const W=Math.max(avail,pL+pR+colW*months.length),H=pT+plotH+pB;
-  const barW=Math.min(48,colW*0.66);
+  // colonnes : barre large (libellés au centre des segments) ; mois vides resserrés
+  const BAR=104,COL_ON=BAR+16,COL_OFF=38;
+  const pL=50,pR=10,pT=14,plotH=360,pB=62;
+  const xs=[];let x=pL;
+  months.forEach(function(m){xs.push(x);x+=m.deals.length?COL_ON:COL_OFF;});
+  const W=Math.max((wrap.clientWidth||900)-24,x+pR),H=pT+plotH+pB;
   function y(v){return pT+plotH-(v/maxT)*plotH;}
+  const F='font-family="-apple-system,sans-serif"';
   let g='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" style="display:block">';
   for(let t=0;t<=nT;t++){
     const v=step*t,yy=y(v);
     g+='<line x1="'+pL+'" y1="'+yy.toFixed(1)+'" x2="'+(W-pR)+'" y2="'+yy.toFixed(1)+'" stroke="#EAE7E0" stroke-width="0.6"/>';
-    g+='<text x="'+(pL-6)+'" y="'+(yy+3).toFixed(1)+'" text-anchor="end" font-size="10" fill="#BBB" font-family="-apple-system,sans-serif">'+fmtV(v)+'</text>';
+    g+='<text x="'+(pL-6)+'" y="'+(yy+3).toFixed(1)+'" text-anchor="end" font-size="10" fill="#BBB" '+F+'>'+fmtV(v)+'</text>';
   }
   const kt=mk(new Date());
   months.forEach(function(m,ix){
-    const cx=pL+colW*ix+colW/2,x=cx-barW/2;
+    const on=m.deals.length>0,cw=on?COL_ON:COL_OFF,x0=xs[ix];
+    const bx=on?x0+8:x0+cw/2,cx=on?bx+BAR/2:bx;
     const yr=Math.floor(m.k/12),mo=m.k%12;
-    if(m.k===kt)g+='<rect x="'+(pL+colW*ix).toFixed(1)+'" y="'+pT+'" width="'+colW.toFixed(1)+'" height="'+plotH+'" fill="#1F7A4D" opacity="0.06"/>';
-    let acc=0;
-    types.forEach(function(t){
-      const v=m.seg[t]||0;if(!v)return;
-      const y1=y(acc),y2=y(acc+v);
-      const names=m.deals.filter(function(d){return d.i===t;}).map(function(d){return d.n+' : '+fmtV(val(d));}).join('\n');
-      g+='<rect x="'+x.toFixed(1)+'" y="'+y2.toFixed(1)+'" width="'+barW.toFixed(1)+'" height="'+Math.max(0.5,y1-y2).toFixed(1)+'" fill="'+iC[t]+'"><title>'+escH(iL[t]+' — '+fmtV(v)+'\n'+names)+'</title></rect>';
+    if(m.k===kt)g+='<rect x="'+x0.toFixed(1)+'" y="'+pT+'" width="'+cw+'" height="'+plotH+'" fill="#1F7A4D" opacity="0.06"/>';
+    // segments : un par deal, empilés par type
+    let acc=0;const labels=[];
+    m.deals.forEach(function(d){
+      const v=val(d),y1=y(acc),y2=y(acc+v);
+      g+='<rect x="'+bx.toFixed(1)+'" y="'+y2.toFixed(1)+'" width="'+BAR+'" height="'+Math.max(0.5,y1-y2).toFixed(1)+'" fill="'+(iC[d.i]||'#888')+'" stroke="#FFF" stroke-width="0.8"><title>'+escH(d.n+' — '+iL[d.i]+' — '+fmtV(v))+'</title></rect>';
+      labels.push({d:d,v:v,ty:(y1+y2)/2});
       acc+=v;
     });
-    if(m.tot>0){
-      const top=y(m.tot),h=pT+plotH-top;
-      if(h>=20){
-        g+='<text x="'+cx.toFixed(1)+'" y="'+(top+h/2).toFixed(1)+'" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="700" fill="#FFF" stroke="rgba(0,0,0,.35)" stroke-width="2.5" paint-order="stroke" font-family="-apple-system,sans-serif" pointer-events="none">'+fmtV(m.tot)+'</text>';
-      }else{
-        g+='<text x="'+cx.toFixed(1)+'" y="'+(top-5).toFixed(1)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#1A1A1A" font-family="-apple-system,sans-serif">'+fmtV(m.tot)+'</text>';
-      }
+    // libellés au centre de chaque segment (petit, noir) ; segments fins : libellés écartés pour ne pas se chevaucher
+    if(labels.length){
+      const GAP=21,minY=pT+11;          // 2 lignes : nom puis montant
+      labels.sort(function(a,b){return b.ty-a.ty;});        // du bas vers le haut
+      const maxY=pT+plotH-11;           // ne pas déborder sous l'axe
+      labels.forEach(function(L,i){L.y=Math.min(L.ty,maxY);if(i>0&&labels[i-1].y-L.y<GAP)L.y=labels[i-1].y-GAP;});
+      const over=minY-labels[labels.length-1].y;
+      if(over>0)labels.forEach(function(L){L.y+=over;});
+      labels.forEach(function(L){
+        g+='<text text-anchor="middle" dominant-baseline="central" font-size="9" fill="#111" '+F+'><tspan x="'+cx.toFixed(1)+'" y="'+(L.y-5).toFixed(1)+'">'+escH(short(L.d.n,20))+'</tspan><tspan x="'+cx.toFixed(1)+'" y="'+(L.y+5.5).toFixed(1)+'">'+fmtV(L.v)+'</tspan><title>'+escH(L.d.n+' — '+fmtV(L.v))+'</title></text>';
+      });
     }
-    g+='<text x="'+cx.toFixed(1)+'" y="'+(pT+plotH+15)+'" text-anchor="middle" font-size="10.5" fill="'+(m.k===kt?'#1F7A4D':'#999')+'" font-weight="'+(m.k===kt?700:400)+'" font-family="-apple-system,sans-serif">'+MOIS[mo]+'</text>';
-    if(mo===0||ix===0)g+='<text x="'+cx.toFixed(1)+'" y="'+(pT+plotH+28)+'" text-anchor="middle" font-size="10" fill="#BBB" font-weight="600" font-family="-apple-system,sans-serif">'+yr+'</text>';
+    // axe : mois, puis total du mois (plus gros, gras), puis année
+    g+='<text x="'+cx.toFixed(1)+'" y="'+(pT+plotH+14)+'" text-anchor="middle" font-size="10.5" fill="'+(m.k===kt?'#1F7A4D':'#999')+'" font-weight="'+(m.k===kt?700:400)+'" '+F+'>'+MOIS[mo]+'</text>';
+    if(on)g+='<text x="'+cx.toFixed(1)+'" y="'+(pT+plotH+31)+'" text-anchor="middle" font-size="13" font-weight="700" fill="#1A1A1A" '+F+'>'+fmtV(m.tot)+'</text>';
+    if(mo===0||ix===0)g+='<text x="'+cx.toFixed(1)+'" y="'+(pT+plotH+48)+'" text-anchor="middle" font-size="10" fill="#BBB" font-weight="600" '+F+'>'+yr+'</text>';
   });
   g+='<line x1="'+pL+'" y1="'+(pT+plotH)+'" x2="'+(W-pR)+'" y2="'+(pT+plotH)+'" stroke="#D4D0C8" stroke-width="1"/>';
   g+='</svg>';
