@@ -28,6 +28,13 @@ const FIELDS = {
   timing: "timing decaissement",
 };
 
+// Champs optionnels : si la colonne est absente, on avertit et on continue (valeur null).
+// Correspondance stricte (slug exact ou slug sans espaces) pour éviter les collisions
+// avec "statut".
+const OPTIONAL_FIELDS = {
+  ss: "sous statut",                      // colonne "Sous-statut" (select, deals Sécurisés)
+};
+
 const INSTRUMENT_MAP = {
   "EQUITY": "EQ", "BRIDGE SENIOR": "BR", "BRIDGE MEZZ": "BR",
   "DEMEURES": "DE", "PATRIMONIAL": "DE", "BROKER": "BK", "AUTRE": "AU",
@@ -81,6 +88,13 @@ function resolvePropMap(sampleProps) {
     console.error(`Propriétés introuvables : ${missing.join(" | ")}`);
     console.error(`Colonnes disponibles : ${Object.keys(sampleProps).join(" | ")}`);
     process.exit(1);
+  }
+  const compact = (s) => s.replace(/\s+/g, "");
+  for (const [key, wanted] of Object.entries(OPTIONAL_FIELDS)) {
+    const w = slug(wanted);
+    const hit = Object.keys(bySlug).find((s) => s === w || compact(s) === compact(w));
+    if (hit) map[key] = bySlug[hit];
+    else console.warn(`Colonne optionnelle introuvable : ${key} (~"${wanted}") — valeur null.`);
   }
   return map;
 }
@@ -140,7 +154,7 @@ async function fetchPages(dsId) {
 }
 
 function pageToDeal(pg, i, map) {
-  const g = (key) => pg.properties[map[key]];
+  const g = (key) => (map[key] ? pg.properties[map[key]] : undefined);
   const nom = getTitle(g("nom"));
   const instrRaw = getSelect(g("instrument"));
   const statut = getSelect(g("statut"));
@@ -152,10 +166,14 @@ function pageToDeal(pg, i, map) {
   const promote = getNumber(g("promote"));
   const ds = getDateStart(g("timing"));
   const de = getDateEnd(g("timing"));
+  const ss = norm(getSelect(g("ss"))) || null;
+  if (ss && !/x\s*s[ée]curis[ée]s\s*$/i.test(norm(statut))) {
+    console.warn(`Sous-statut "${ss}" sur un deal non Sécurisé : ${nom} (${statut})`);
+  }
   const sz = montant != null ? Math.round((montant / 1000) * 1000) / 1000 : 0;
   return {
     id: makeId(nom, i), n: nom, sh: nom.slice(0, 14), sp: sponsor,
-    i: INSTRUMENT_MAP[instrRaw] || "AU", pr: statut, ds, de,
+    i: INSTRUMENT_MAP[instrRaw] || "AU", pr: statut, ss, ds, de,
     p: proba != null ? proba : 0, sz,
     t: tri != null ? Math.round(tri * 1000) / 10 : 0,
     uf: upfront != null ? Math.round(upfront) : 0,
@@ -167,7 +185,8 @@ function serialize(deals) {
   const lines = deals.map((d) => {
     const dsv = d.ds ? `'${d.ds}'` : "null";
     const dev = d.de ? `'${d.de}'` : "null";
-    return `  {id:'${esc(d.id)}',n:'${esc(d.n)}',sh:'${esc(d.sh)}',sp:'${esc(d.sp)}',i:'${d.i}',pr:'${esc(d.pr)}',ds:${dsv},de:${dev},p:${d.p},sz:${d.sz},t:${d.t},uf:${d.uf},pm:${d.pm}}`;
+    const ssv = d.ss ? `'${esc(d.ss)}'` : "null";
+    return `  {id:'${esc(d.id)}',n:'${esc(d.n)}',sh:'${esc(d.sh)}',sp:'${esc(d.sp)}',i:'${d.i}',pr:'${esc(d.pr)}',ss:${ssv},ds:${dsv},de:${dev},p:${d.p},sz:${d.sz},t:${d.t},uf:${d.uf},pm:${d.pm}}`;
   });
   return "let deals=[\n" + lines.join(",\n") + "\n];";
 }
