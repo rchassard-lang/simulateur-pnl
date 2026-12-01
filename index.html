@@ -824,7 +824,7 @@ function renderMonthly(){
       const over=minY-labels[labels.length-1].y;
       if(over>0)labels.forEach(function(L){L.y+=over;});
       labels.forEach(function(L){
-        g+='<text text-anchor="middle" dominant-baseline="central" font-size="9" fill="#111" '+F+'><tspan x="'+cx.toFixed(1)+'" y="'+(L.y-5).toFixed(1)+'">'+escH(short(L.d.n,20))+'</tspan><tspan x="'+cx.toFixed(1)+'" y="'+(L.y+5.5).toFixed(1)+'" font-weight="700">'+fmtV(L.v)+'</tspan><title>'+escH(L.d.n+' — '+fmtV(L.v))+'</title></text>';
+        g+='<text text-anchor="middle" dominant-baseline="central" font-size="9" fill="#111" '+F+'><tspan x="'+cx.toFixed(1)+'" y="'+(L.y-5).toFixed(1)+'">'+escH(short(L.d.n,20))+'</tspan><tspan x="'+cx.toFixed(1)+'" y="'+(L.y+5.5).toFixed(1)+'">'+fmtV(L.v)+'</tspan><title>'+escH(L.d.n+' — '+fmtV(L.v))+'</title></text>';
       });
     }
     // axe : mois, puis total du mois (plus gros, gras), puis année
