@@ -144,23 +144,15 @@ tr.subtotal-row td{background:#EFEDE6 !important;border-top:2px solid #D4D0C8;bo
   <div class="vt-row">
     <button type="button" class="vt-btn" id="vtFilterBtn"></button>
     <button type="button" class="vt-btn" id="vtGroupBtn"></button>
+    <div class="flt" id="flt" style="margin:0 0 0 auto">
+      <button id="addDealBtn" type="button" style="background:#1A1A1A;border:1px solid #1A1A1A;color:#FFF">+ Deal</button>
+      <button id="refreshNotionBtn" type="button" style="background:#185FA5;border:1px solid #185FA5;color:#FFF" title="Relit les données depuis Notion et met à jour la page (~1 min)">⟳ Refresh Notion</button>
+      <button id="printBtn" type="button" style="background:#FFF;border:1px solid #D4D0C8;color:#444" title="Ouvre la boîte d'impression — choisir « Enregistrer au format PDF »">⎙ Imprimer / PDF</button>
+      <button id="resetPnlBtn" type="button" style="background:#FFF;border:1px solid #D4D0C8;color:#B4442A" title="Restaure les valeurs d'origine et efface vos modifications locales">↺ Réinitialiser</button>
+    </div>
   </div>
   <div class="vt-chips" id="vtChips" style="display:none"></div>
   <div class="vt-pop" id="vtPop"></div>
-</div>
-
-<div class="flt" id="flt">
-  <button data-a="all" class="active">Tous</button>
-  <button data-a="levee">En levée</button>
-  <button data-a="secu">Sécurisés</button>
-  <button data-a="dd">DD en cours</button>
-  <button data-a="high">Proba ≥75%</button>
-  <button data-a="conservative">Proba ≥50%</button>
-  <button data-a="none">Aucun</button>
-  <button id="addDealBtn" type="button" style="margin-left:auto;background:#1A1A1A;border:1px solid #1A1A1A;color:#FFF">+ Deal</button>
-  <button id="refreshNotionBtn" type="button" style="background:#185FA5;border:1px solid #185FA5;color:#FFF" title="Relit les données depuis Notion et met à jour la page (~1 min)">⟳ Refresh Notion</button>
-  <button id="printBtn" type="button" style="background:#FFF;border:1px solid #D4D0C8;color:#444" title="Ouvre la boîte d'impression — choisir « Enregistrer au format PDF »">⎙ Imprimer / PDF</button>
-  <button id="resetPnlBtn" type="button" style="background:#FFF;border:1px solid #D4D0C8;color:#B4442A" title="Restaure les valeurs d'origine et efface vos modifications locales">↺ Réinitialiser</button>
 </div>
 
 <div class="kpis" id="kpis"></div>
@@ -170,7 +162,7 @@ tr.subtotal-row td{background:#EFEDE6 !important;border-top:2px solid #D4D0C8;bo
 <table id="tbl">
 <thead>
 <tr>
-  <th style="width:26px"></th>
+  <th style="width:26px"><input type="checkbox" class="chk" id="chkAll" title="Cocher / décocher tous les deals affichés"></th>
   <th style="width:70px" class="sorth" data-col="i">Type</th>
   <th class="sorth" data-col="n">Deal · Sponsor</th>
   <th class="sorth" data-col="pr">Statut</th>
@@ -1122,15 +1114,13 @@ function renderMargin(){
   wrap.innerHTML=g;
 }
 
-function updateFilterCounts(){
+// Case d'en-tête : état coché / partiel sur les deals affichés
+function updateChkAll(){
+  const cb=document.getElementById('chkAll');if(!cb)return;
   const vis=visibleDeals();
-  const tot=vis.length;
-  function cnt(c){return vis.filter(function(d){return catOf(d.pr)===c;}).length;}
-  function set(a,txt){const b=document.querySelector('#flt button[data-a="'+a+'"]');if(b)b.textContent=txt;}
-  set('all','Tous ('+tot+')');
-  set('levee','En levée ('+cnt('En levée')+')');
-  set('secu','Sécurisés ('+cnt('Sécurisés')+')');
-  set('dd','DD en cours ('+cnt('DD en cours')+')');
+  const n=vis.filter(function(d){return sel.has(d.id);}).length;
+  cb.checked=vis.length>0&&n===vis.length;
+  cb.indeterminate=n>0&&n<vis.length;
 }
 function updateSubline(){
   const el=document.getElementById('subline');
@@ -1141,19 +1131,11 @@ function updateSubline(){
   const grp=VIEW.groupBy?(' · Regroupé par '+VF[VIEW.groupBy].label.toLowerCase()):'';
   el.textContent=nv+" deals En cours"+filt+grp+" · Côme Real Estate · Cochez les deals à closer, les KPIs et l'agenda s'actualisent.";
 }
-function renderAll(){renderViewBar();renderKPIs();renderTable();renderTimeline();renderChart();renderMargin();updateFilterCounts();updateSubline();updateSortArrows()}
+function renderAll(){renderViewBar();renderKPIs();renderTable();renderTimeline();renderChart();renderMargin();updateChkAll();updateSubline();updateSortArrows()}
 
-document.getElementById('flt').addEventListener('click',function(e){
-  const a=e.target.dataset.a;if(!a)return;
-  if(a==='all')sel=new Set(deals.map(function(d){return d.id;}));
-  else if(a==='none')sel=new Set();
-  else if(a==='levee')sel=new Set(deals.filter(function(d){return catOf(d.pr)==='En levée';}).map(function(d){return d.id;}));
-  else if(a==='secu')sel=new Set(deals.filter(function(d){return catOf(d.pr)==='Sécurisés';}).map(function(d){return d.id;}));
-  else if(a==='dd')sel=new Set(deals.filter(function(d){return catOf(d.pr)==='DD en cours';}).map(function(d){return d.id;}));
-  else if(a==='high')sel=new Set(deals.filter(function(d){return d.p>=0.75;}).map(function(d){return d.id;}));
-  else if(a==='conservative')sel=new Set(deals.filter(function(d){return d.p>=0.50;}).map(function(d){return d.id;}));
-  document.querySelectorAll('#flt button').forEach(function(b){b.classList.remove('active');});
-  e.target.classList.add('active');
+document.getElementById('chkAll').addEventListener('change',function(e){
+  const vis=visibleDeals();
+  vis.forEach(function(d){if(e.target.checked)sel.add(d.id);else sel.delete(d.id);});
   renderAll();
 });
 
