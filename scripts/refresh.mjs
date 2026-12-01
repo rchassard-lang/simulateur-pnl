@@ -12,7 +12,7 @@ const NOTION_VERSION = "2025-09-03";
 const INDEX_PATH = "index.html";
 
 const STATUT_KEY = "statut";              // clé logique (voir résolution floue)
-const STATUTS_EXCLUS = ["1/ INVESTI", "3/ DEAD"];
+const STATUTS_EXCLUS = ["3/ DEAD"];        // "1/ INVESTI" inclus (groupe Investis du simulateur)
 
 // Noms "logiques" attendus -> on les retrouvera par correspondance floue.
 const FIELDS = {
