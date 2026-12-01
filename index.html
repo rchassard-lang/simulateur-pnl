@@ -64,6 +64,8 @@ thead{background:#F9F8F5}
 th{padding:6px 4px;text-align:left;font-size:9px;font-weight:600;color:#999;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;border-bottom:1px solid #E5E1D8}
 td{padding:5px 4px;border-bottom:1px solid #F0EDE6;vertical-align:middle;white-space:nowrap}
 tr:last-child td{border-bottom:none}
+tr.cat-inv td{background:#F6F4FB}
+tr.cat-inv:hover td{background:#EEEAF7;cursor:pointer}
 tr.cat-levee td{background:#F2FBF6}
 tr.cat-secu td{background:#F4F9FD}
 tr.cat-dd td{background:#FDFCF8}
@@ -71,16 +73,15 @@ tr.off td{opacity:.35}
 tr.cat-levee:hover td{background:#E8F7EE;cursor:pointer}
 tr.cat-secu:hover td{background:#E9F3FB;cursor:pointer}
 tr.cat-dd:hover td{background:#F7F4EE;cursor:pointer}
-tr.low-proba td{color:#888 !important;background:#FAFAFA !important;font-style:italic}
-tr.low-proba:hover td{background:#F5F5F5 !important;cursor:pointer}
-tr.low-proba.off td{opacity:.25}
 .name-levee{color:#1F7A4D;font-weight:500;font-size:12px}
 .name-secu{color:#185FA5;font-weight:500;font-size:12px}
+.name-inv{color:#5B4B8A;font-weight:500;font-size:12px}
 .name-dd{color:#9A7020;font-weight:500;font-size:12px}
 .sp-inline{font-size:10.5px;color:#AAA;font-weight:400}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .pr-levee{background:#E6F5EE;color:#1B6837;font-size:9px;padding:1px 5px;border-radius:3px;font-weight:600}
 .pr-secu{background:#E3F0FB;color:#155189;font-size:9px;padding:1px 5px;border-radius:3px;font-weight:600}
+.pr-inv{background:#EEEAF7;color:#4A3B78;font-size:9px;padding:1px 5px;border-radius:3px;font-weight:600}
 .pr-dd{background:#FDF2E4;color:#8A4A0E;font-size:9px;padding:1px 5px;border-radius:3px;font-weight:600}
 .ed{border:1px solid transparent;border-radius:4px;background:transparent;padding:2px 4px;font-family:inherit;transition:border .1s,background .1s;color:inherit;font-size:inherit}
 .ed:hover{border-color:#E0DDD5}
@@ -138,14 +139,13 @@ tr.subtotal-row td{background:#EFEDE6 !important;border-top:2px solid #D4D0C8;bo
 <div class="wrap">
 
 <h1>Simulateur P&L — Pipeline commercial</h1>
-<p class="sub" id="subline">Pipeline En cours · Côme Real Estate · Cochez les deals à closer, les KPIs et l'agenda s'actualisent.</p>
+<p class="sub" id="subline">Pipeline · Côme Real Estate · Cochez les deals à closer, les KPIs et l'agenda s'actualisent.</p>
 
 <div class="vt" id="vt">
   <div class="vt-row">
     <button type="button" class="vt-btn" id="vtFilterBtn"></button>
     <button type="button" class="vt-btn" id="vtGroupBtn"></button>
     <div class="flt" id="flt" style="margin:0 0 0 auto">
-      <button id="addDealBtn" type="button" style="background:#1A1A1A;border:1px solid #1A1A1A;color:#FFF">+ Deal</button>
       <button id="refreshNotionBtn" type="button" style="background:#185FA5;border:1px solid #185FA5;color:#FFF" title="Relit les données depuis Notion et met à jour la page (~1 min)">⟳ Refresh Notion</button>
       <button id="printBtn" type="button" style="background:#FFF;border:1px solid #D4D0C8;color:#444" title="Ouvre la boîte d'impression — choisir « Enregistrer au format PDF »">⎙ Imprimer / PDF</button>
       <button id="resetPnlBtn" type="button" style="background:#FFF;border:1px solid #D4D0C8;color:#B4442A" title="Restaure les valeurs d'origine et efface vos modifications locales">↺ Réinitialiser</button>
@@ -191,6 +191,7 @@ tr.subtotal-row td{background:#EFEDE6 !important;border-top:2px solid #D4D0C8;bo
 </div>
 <div class="legend">
   <span class="li" style="color:#999;font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.04em">Statut</span>
+  <span class="li"><span class="ls" style="background:#5B4B8A"></span>Investis</span>
   <span class="li"><span class="ls" style="background:#1F7A4D"></span>En Levée</span>
   <span class="li"><span class="ls" style="background:#185FA5"></span>Sécurisés</span>
   <span class="li"><span class="ls" style="background:#9A7020"></span>En DD</span>
@@ -240,20 +241,23 @@ const iC={EQ:'#378ADD',BR:'#BA7517',DE:'#7F77DD',AU:'#D85A30',BK:'#2D9B7D'};
 const iL={EQ:'Equity',BR:'Bridge SR',DE:'Demeures',AU:'Autre',BK:'Broker'};
 
 // --- Catégories de statut (sous-statut extrait de pr, la partie après " x ") ---
-const CAT_ORDER=['En levée','Sécurisés','DD en cours'];
-const CAT_KEY={'En levée':'levee','Sécurisés':'secu','DD en cours':'dd'};
-const CAT_RANK={'En levée':0,'Sécurisés':1,'DD en cours':2};
-const CATS_SECURISE=['En levée','Sécurisés'];
+const CAT_ORDER=['Investis','En levée','Sécurisés','DD en cours'];
+const CAT_KEY={'Investis':'inv','En levée':'levee','Sécurisés':'secu','DD en cours':'dd'};
+const CAT_RANK={'Investis':0,'En levée':1,'Sécurisés':2,'DD en cours':3};
+const CATS_SECURISE=['Investis','En levée','Sécurisés'];
+// Valeur Notion du statut pour chaque catégorie (options du sélecteur Statut)
+const CAT_PR={'Investis':'1/ INVESTI','En levée':'2/ EN COURS x En levée','Sécurisés':'2/ EN COURS x Sécurisés','DD en cours':'2/ EN COURS x DD en cours'};
 // Couleur par statut (agenda + libellés)
-const CAT_COLOR={'En levée':'#1F7A4D','Sécurisés':'#185FA5','DD en cours':'#9A7020'};
+const CAT_COLOR={'Investis':'#5B4B8A','En levée':'#1F7A4D','Sécurisés':'#185FA5','DD en cours':'#9A7020'};
 // Titre de bloc affiché dans le tableau
-const CAT_TITLE={'En levée':'Deals en levée','Sécurisés':'Deals sécurisés','DD en cours':'Deals en DD'};
+const CAT_TITLE={'Investis':'Deals investis','En levée':'Deals en levée','Sécurisés':'Deals sécurisés','DD en cours':'Deals en DD'};
 // Forme par instrument (agenda) : EQ=rond, BR=carré, DE=losange, AU=triangle, BK=hexagone
 const INSTR_SHAPE={EQ:'square',BR:'circle',DE:'diamond',AU:'triangle',BK:'hexagon'};
 const INSTR_SHAPE_LABEL={EQ:'Equity',BR:'Bridge Senior',DE:'Demeures',AU:'Autre',BK:'Broker'};
 function catOf(pr){
   if(!pr)return'';
   const s=String(pr);
+  if(/investi/i.test(s))return'Investis';            // "1/ INVESTI"
   const idx=s.lastIndexOf(' x ');
   const tail=(idx>=0?s.slice(idx+3):s).trim();
   const hit=CAT_ORDER.find(function(c){return c.toLowerCase()===tail.toLowerCase();});
@@ -315,7 +319,7 @@ let sel=new Set(deals.map(function(d){return d.id;}));
 // --- Édition + persistance locale ---
 // Notion (bloc deals ci-dessus) reste la source. Le navigateur ne mémorise que les ÉCARTS :
 //   edits   : {id: {champ: valeur}}  champs modifiés à la main
-//   added   : [deal]                 deals créés via « + Deal »
+//   (les deals se créent dans Notion : plus d'ajout local)
 //   deleted : [id]                   deals Notion masqués via la corbeille
 // Un refresh Notion met donc à jour tout ce qui n'a pas été modifié localement.
 const BASE=deals.map(function(d){return Object.assign({},d);});
@@ -338,7 +342,6 @@ function buildOverrides(list){
   list.forEach(function(d){
     const b=BASE_BY_ID[d.id];
     if(b){seen[d.id]=true;const df=diffFields(d,b);if(df)ovr.edits[d.id]=df;}
-    else ovr.added.push(d);
   });
   BASE.forEach(function(b){if(!seen[b.id])ovr.deleted.push(b.id);});
   return ovr;
@@ -350,16 +353,16 @@ function applyOverrides(ovr){
     if(e)Object.keys(e).forEach(function(f){d[f]=e[f];});
     return d;
   });
-  return out.concat((ovr.added||[]).map(function(d){return Object.assign({ss:null},d);}));
+  return out;   // les deals ajoutés localement (ancien bouton « + Deal ») sont ignorés
 }
 // Migration de l'ancienne sauvegarde (copie complète des deals, ids positionnels).
 // Rapprochement par nom ; un ancien deal introuvable dans Notion est abandonné (sorti du pipe),
-// sauf s'il avait été créé à la main (id "new…"). Les deals Notion absents de l'ancienne copie restent visibles.
+// y compris ceux créés à la main (les deals se créent dans Notion). Les deals Notion absents de l'ancienne copie restent visibles.
 function migrateLegacy(arr){
   const ovr={edits:{},added:[],deleted:[]};
   const used={};
   arr.forEach(function(d){
-    if(String(d.id||'').indexOf('new')===0){ovr.added.push(d);return;}
+    if(String(d.id||'').indexOf('new')===0)return;
     const b=BASE.find(function(x){return !used[x.id]&&x.n===d.n;});
     if(!b)return;
     used[b.id]=true;
@@ -371,7 +374,14 @@ function migrateLegacy(arr){
 let OVR={edits:{},added:[],deleted:[]};
 try{
   const raw=localStorage.getItem(OVR_KEY);
-  if(raw){const o=JSON.parse(raw);if(o&&typeof o==='object')OVR=o;}
+  if(raw){
+    const o=JSON.parse(raw);
+    if(o&&typeof o==='object'){
+      OVR=o;
+      // purge des deals ajoutés localement via l'ancien bouton « + Deal »
+      if(Array.isArray(OVR.added)&&OVR.added.length){OVR.added=[];localStorage.setItem(OVR_KEY,JSON.stringify(OVR));}
+    }
+  }
   else{
     const legacy=JSON.parse(localStorage.getItem(LEGACY_KEY)||'null');
     if(Array.isArray(legacy)&&legacy.length){
@@ -663,15 +673,6 @@ function resetPnl(){
   try{localStorage.removeItem(OVR_KEY);localStorage.removeItem(LEGACY_KEY);}catch(e){}
   location.reload();
 }
-function addDeal(){
-  const id='new'+Date.now().toString(36);
-  deals.push({id:id,n:'Nouveau deal',sh:'Nouveau',sp:'',i:'EQ',pr:'2/ EN COURS x DD en cours',ss:null,ds:null,de:null,p:0.5,sz:1.0,t:0,uf:0,pm:0});
-  // retirer les filtres qui masqueraient le nouveau deal
-  const nd=deals[deals.length-1],nb=VIEW.filters.length;
-  VIEW.filters=VIEW.filters.filter(function(F){return passes(nd,F);});
-  if(VIEW.filters.length!==nb)saveView();
-  sel.add(id);savePnl();renderAll();
-}
 function delDeal(id){
   deals=deals.filter(function(d){return d.id!==id;});sel.delete(id);savePnl();renderAll();
 }
@@ -759,7 +760,7 @@ function renderTable(){
   const prVals=[];
   deals.forEach(function(d){if(d.pr&&prVals.indexOf(d.pr)<0)prVals.push(d.pr);});
   prVals.sort(function(a,b){let ra=CAT_RANK[catOf(a)];if(ra===undefined)ra=9;let rb=CAT_RANK[catOf(b)];if(rb===undefined)rb=9;return ra-rb;});
-  CAT_ORDER.forEach(function(c){if(!prVals.some(function(p){return catOf(p)===c;}))prVals.push('2/ EN COURS x '+c);});
+  CAT_ORDER.forEach(function(c){if(!prVals.some(function(p){return catOf(p)===c;}))prVals.push(CAT_PR[c]);});
   prVals.sort(function(a,b){let ra=CAT_RANK[catOf(a)];if(ra===undefined)ra=9;let rb=CAT_RANK[catOf(b)];if(rb===undefined)rb=9;return ra-rb;});
   const optPr=prVals.map(function(p){return '<option value="'+escH(p)+'">'+escH(catOf(p))+'</option>';}).join('');
   const ssVals=SS_KNOWN.slice();
@@ -772,8 +773,7 @@ function renderTable(){
     let cc=CAT_KEY[cat];if(!cc)cc='dd';
     const nameClass='name-'+cc;
     const prClass='pr-'+cc;
-    const isLow=d.p<=0.10;
-    const rowClass=(isLow?'low-proba':('cat-'+cc))+(on?'':' off');
+    const rowClass='cat-'+cc+(on?'':' off');
     const dsv=d.ds?d.ds:'';
     const pillBg=iC[d.i]||'#888';
     const stCol=CAT_COLOR[cat]||'#666';
@@ -1036,6 +1036,11 @@ function renderTimeline(){
   svg.style.minWidth=W+'px';
   svg.style.height=H+'px';
   svg.innerHTML=s;
+  // 1er affichage : défilement pour placer « aujourd'hui » au premier quart (les investis élargissent la fenêtre vers le passé)
+  if(!renderTimeline._scrolled&&today>=startD&&today<=endD){
+    const box=svg.parentNode;
+    if(box&&box.clientWidth){box.scrollLeft=Math.max(0,xp(today)-box.clientWidth*0.25);renderTimeline._scrolled=true;}
+  }
 }
 
 function renderChart(){
@@ -1062,7 +1067,7 @@ function renderChart(){
     const c=iC[d.i];
     const uw=bw(d.uf),pw=bw(d.pm);
     const cat=catOf(d.pr);
-    const nc=cat==='En levée'?'#1F7A4D':(cat==='Sécurisés'?'#185FA5':'#9A7020');
+    const nc=CAT_COLOR[cat]||'#9A7020';
     g+='<text x="'+(pL-7)+'" y="'+(cy+4)+'" text-anchor="end" font-size="11" fill="'+nc+'" font-weight="500" font-family="-apple-system,sans-serif">'+d.sh+'</text>';
     if(uw>0){
       g+='<rect x="'+pL+'" y="'+(cy-11)+'" width="'+uw.toFixed(1)+'" height="14" rx="2" fill="'+c+'" opacity="0.92"/>';
@@ -1102,7 +1107,7 @@ function renderMargin(){
     const y=pT+i*ROW,cy=y+ROW/2;
     const c=iC[d.i],bwidth=bw(d.marg);
     const cat=catOf(d.pr);
-    const nc=cat==='En levée'?'#1F7A4D':(cat==='Sécurisés'?'#185FA5':'#9A7020');
+    const nc=CAT_COLOR[cat]||'#9A7020';
     g+='<text x="'+(pL-7)+'" y="'+cy+'" dominant-baseline="middle" text-anchor="end" font-size="11" fill="'+nc+'" font-weight="500" font-family="-apple-system,sans-serif">'+d.sh+'</text>';
     if(bwidth>0) g+='<rect x="'+pL+'" y="'+(cy-11)+'" width="'+bwidth.toFixed(1)+'" height="14" rx="2" fill="'+c+'" opacity="0.88"/>';
     const lbl=d.marg.toFixed(1)+'%';
@@ -1129,7 +1134,7 @@ function updateSubline(){
   const act=VIEW.filters.filter(filterActive);
   const filt=act.length?(' · Filtres : '+act.map(filterSummary).join(' ; ')+' ('+nv+'/'+deals.length+')'):'';
   const grp=VIEW.groupBy?(' · Regroupé par '+VF[VIEW.groupBy].label.toLowerCase()):'';
-  el.textContent=nv+" deals En cours"+filt+grp+" · Côme Real Estate · Cochez les deals à closer, les KPIs et l'agenda s'actualisent.";
+  el.textContent=nv+" deals"+filt+grp+" · Côme Real Estate · Cochez les deals à closer, les KPIs et l'agenda s'actualisent.";
 }
 function renderAll(){renderViewBar();renderKPIs();renderTable();renderTimeline();renderChart();renderMargin();updateChkAll();updateSubline();updateSortArrows()}
 
@@ -1143,8 +1148,6 @@ const _pb=document.getElementById('printBtn');
 if(_pb)_pb.addEventListener('click',function(){window.print();});
 const _rb=document.getElementById('resetPnlBtn');
 if(_rb)_rb.addEventListener('click',function(){if(confirm('Réinitialiser toutes les valeurs aux données d\'origine ? Vos modifications locales seront effacées.'))resetPnl();});
-const _ab=document.getElementById('addDealBtn');
-if(_ab)_ab.addEventListener('click',addDeal);
 
 const _rf=document.getElementById('refreshNotionBtn');
 if(_rf)_rf.addEventListener('click',function(){
